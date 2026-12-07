@@ -14,6 +14,7 @@ version goes through the same gate again.
 | Footer | v1 | `canon/footer-v1` | 2026-10-09 20:44 (+02:00) |
 | Footer | v1.1 (vignette, tablet margins) | `canon/footer-v1.1` | 2026-10-10 11:04 (+02:00) |
 | Footer | v1.2 (dark map a little more visible) | `canon/footer-v1.2` | 2026-10-28 13:20 (+01:00) |
+| Observe (page type) | v3 | no tag (page type); file `src/page-types/observe-feed-v3/ObserveFeedV3.tsx`, blob `3de3eddebfd3`, last changed in `d786a99` | 2026-12-07 11:23 (+01:00) |
 
 ## Navbar v1
 
@@ -137,3 +138,16 @@ stay canon; this is an addition. Locked as footer-next 1.2.0.
 
 **Known and accepted**
 - The dark map stays quiet by design; on a screen with low backlight it can still read as faint.
+
+## Observe v3 (page type)
+
+**Approved:** the design on 2026-10-25 (phone, tablet and desktop); registered as canon by the owner on
+2026-12-07. Page types carry no tag and no lock: the reference is the file's git blob (above). A later
+change to this file is visible against it and goes through the same gate again.
+
+**What is settled:** the card (picture 4:5 on phone, square on tablet and desktop; photo exposure 0.9 only;
+edge vignette to `rgba(10,8,6,0.46)` at the corners, farthest-corner oval, clear to 58%, lower half masked; the
+caption bowl; the caption in `#E6E1D9`, weight 300). Details are in the Day 6 memo.
+
+**Not part of this:** making v3 the live Observe page. That is a separate decision; the live route
+`/explore/nature/observe` still shows the earlier page.
