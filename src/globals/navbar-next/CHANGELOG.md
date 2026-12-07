@@ -1,6 +1,16 @@
 # navbar-next: changelog
 
-## 2.0.3 (candidate, builds on canon Navbar v2.2; awaits owner approval)
+## 2.0.4 (candidate, builds on canon Navbar v2.2; awaits owner approval)
+
+- The bar adapts to a light picture behind it (sky and the like): it reads the brightness of the picture
+  under the bar, on load and while scrolling, and when that is above 0.62 the wordmark, labels and icons
+  ease (0.35 s) to a dark ink (`#1A1714`, resting `#4A443D`); they ease back below 0.52. The bar's own dark
+  tint is dropped while the ink is dark. It never applies on the dark glass state, the open drawer or the
+  open mobile menu, which keep the light ink. If the picture cannot be read, the ink stays light.
+- A page can decide for itself: `data-nav-ink="dark"` or `"light"` on an element behind the bar.
+- Culture v4 and v5 show their place in the menu (Explore and Culture & History marked).
+
+## 2.0.3 (candidate step, folded into 2.0.4)
 
 - The new Culture & History page (`/culture-v3`) and the new Observe page (`/observe-v3`) now show their
   place in the menu, like their v2 pages: Explore and the page's own item are marked as current.

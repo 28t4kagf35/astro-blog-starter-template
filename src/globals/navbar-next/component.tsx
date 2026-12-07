@@ -39,13 +39,77 @@ const EXPLORE: Cluster[] = [
   { label: "WATERFALLS", href: "/explore/waterfalls" },
 ];
 
+// Dark ink: used on the bar when the picture behind it is light (sky and the like).
+const INK = { head: "#1A1714", lit: "#1A1714", rest: "#4A443D" } as const;
+// Brightness (0 to 1) of the picture behind the bar: above ON the labels ease to dark ink,
+// below OFF they ease back (the gap stops flicker while scrolling).
+const LIGHT_ON = 0.62;
+const LIGHT_OFF = 0.52;
+type Sample = { w: number; h: number; d: Uint8ClampedArray };
+const samples = new Map<string, Promise<Sample | null>>();
+/** A small copy of a picture's pixels; null if the picture cannot be read (then the ink stays light). */
+function getSample(src: string): Promise<Sample | null> {
+  let p = samples.get(src);
+  if (!p) {
+    p = new Promise((res) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => {
+        try {
+          const w = 96, h = Math.min(256, Math.max(1, Math.round(96 * im.naturalHeight / im.naturalWidth)));
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          const x = c.getContext("2d");
+          if (!x) { res(null); return; }
+          x.drawImage(im, 0, 0, w, h);
+          res({ w, h, d: x.getImageData(0, 0, w, h).data });
+        } catch { res(null); }
+      };
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+    samples.set(src, p);
+  }
+  return p;
+}
+const pct = (v: string) => (v.endsWith("%") ? Math.min(1, Math.max(0, parseFloat(v) / 100)) : 0.5);
+/** Brightness of what is under the bar, or null when no readable picture is there. A page can
+ *  decide for itself with data-nav-ink="dark" or "light" on an element behind the bar. */
+async function brightnessUnder(root: HTMLElement | null, barH: number): Promise<number | null> {
+  const els = document.elementsFromPoint(window.innerWidth / 2, barH / 2);
+  for (const el of els) {
+    if (root && root.contains(el)) continue;
+    const decl = el.closest("[data-nav-ink]");
+    if (decl) return decl.getAttribute("data-nav-ink") === "dark" ? 0.95 : 0.05;
+    if (!(el instanceof HTMLImageElement) || !el.currentSrc || !el.naturalWidth) continue;
+    const sm = await getSample(el.currentSrc);
+    if (!sm) return null;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    const nw = el.naturalWidth, nh = el.naturalHeight;
+    const cover = cs.objectFit === "cover";
+    const k = Math.max(r.width / nw, r.height / nh);
+    const kx = cover ? k : r.width / nw, ky = cover ? k : r.height / nh;
+    const pos = (cs.objectPosition || "50% 50%").split(" ");
+    const ox = (r.width - nw * kx) * pct(pos[0] || "50%"), oy = (r.height - nh * ky) * pct(pos[1] || "50%");
+    let sum = 0, n = 0;
+    for (let xi = 0; xi < 12; xi++) for (const fy of [0.25, 0.5, 0.75]) {
+      const sx = window.innerWidth * (xi + 0.5) / 12, sy = barH * fy;
+      const u = Math.floor(((sx - r.left - ox) / kx) / nw * sm.w), v = Math.floor(((sy - r.top - oy) / ky) / nh * sm.h);
+      if (u < 0 || v < 0 || u >= sm.w || v >= sm.h) continue;
+      const i = (v * sm.w + u) * 4;
+      sum += (0.2126 * sm.d[i] + 0.7152 * sm.d[i + 1] + 0.0722 * sm.d[i + 2]) / 255; n++;
+    }
+    return n ? sum / n : null;
+  }
+  return null;
+}
+
 const norm = (p: string) => (p.replace(/\/+$/, "") || "/");
 
 /** Which top-level section the current address belongs to. */
 function sectionOf(path: string): TopLabel | null {
   const p = norm(path);
   if (p === "/" || p === "/home-v2") return "NORWAY";
-  if (p.startsWith("/explore") || ["/learn-v2", "/experience-v2", "/culture-v2", "/culture-v3", "/observe-v2", "/observe-v3", "/tvindefossen-v2"].includes(p)) return "EXPLORE";
+  if (p.startsWith("/explore") || ["/learn-v2", "/experience-v2", "/culture-v2", "/culture-v3", "/culture-v4", "/culture-v5", "/observe-v2", "/observe-v3", "/tvindefossen-v2"].includes(p)) return "EXPLORE";
   if (p.startsWith("/cabin")) return "THE CABIN";
   if (p.startsWith("/activit")) return "ACTIVITIES";
   return null;
@@ -54,7 +118,7 @@ function sectionOf(path: string): TopLabel | null {
 /** Which Explore sub-item the current address belongs to. */
 function subOf(path: string): string | null {
   const p = norm(path);
-  if (p.startsWith("/explore/culture-history") || p === "/culture-v2" || p === "/culture-v3") return "CULTURE & HISTORY";
+  if (p.startsWith("/explore/culture-history") || p === "/culture-v2" || p === "/culture-v3" || p === "/culture-v4" || p === "/culture-v5") return "CULTURE & HISTORY";
   if (p.startsWith("/explore/waterfalls") || p === "/tvindefossen-v2") return "WATERFALLS";
   if (p.startsWith("/explore/nature/observe") || p === "/observe-v2" || p === "/observe-v3") return "OBSERVE";
   if (p.startsWith("/explore/nature/learn") || p === "/learn-v2") return "LEARN";
@@ -118,6 +182,8 @@ export function SiteNavNext({
   const [hoverKey, setHoverKey] = useState<string | null>(null);
   const [exploreLeft, setExploreLeft] = useState<number | null>(null);
 
+  const [tone, setTone] = useState<"light" | "dark">("light");
+  const rootRef = useRef<HTMLDivElement>(null);
   const exploreRef = useRef<HTMLAnchorElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -148,6 +214,30 @@ export function SiteNavNext({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [menuOpen, isMobile, section, sub]);
   useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  // Tone of the ink: read the picture behind the bar now and while scrolling.
+  useEffect(() => {
+    let raf = 0, alive = true, cur: "light" | "dark" = "light";
+    const run = async () => {
+      const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H);
+      if (!alive) return;
+      let next = cur;
+      if (b == null) next = "light";
+      else if (cur === "light" && b > LIGHT_ON) next = "dark";
+      else if (cur === "dark" && b < LIGHT_OFF) next = "light";
+      if (next !== cur) { cur = next; setTone(next); }
+    };
+    const queue = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; void run(); }); };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    document.addEventListener("load", queue, true);
+    const timers = [150, 600, 1500, 3500].map((ms) => setTimeout(queue, ms));
+    queue();
+    return () => {
+      alive = false; if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue);
+      document.removeEventListener("load", queue, true); timers.forEach(clearTimeout);
+    };
+  }, [isMobile, currentPath]);
   useEffect(() => {
     const measure = () => { if (exploreRef.current) setExploreLeft(exploreRef.current.getBoundingClientRect().left); };
     measure();
@@ -178,8 +268,14 @@ export function SiteNavNext({
     soft: { bg: "rgba(19,20,22,0.28)", blur: "blur(5px)" },
     glass: { bg: GLASS_BG, blur: "blur(22px)" },
   } as const;
-  const look = overlayOpen ? BAR_LOOK.ghost : BAR_LOOK[scrollState];
   const drawerOpen = !isMobile && exploreOpen;
+  // Dark ink on a light picture: only while the bar has no dark glass of its own (not "glass", not the
+  // open drawer or menu); the bar's dark tint is dropped then, since dark ink needs a light ground.
+  const onLight = tone === "dark" && scrollState !== "glass" && !overlayOpen && !menuOpen && !drawerOpen;
+  const look = overlayOpen || onLight ? BAR_LOOK.ghost : BAR_LOOK[scrollState];
+  const cHead = onLight ? INK.head : DARK.head;
+  const cLit = onLight ? INK.lit : LIT;
+  const cRest = onLight ? INK.rest : REST;
 
   // One surface: the bar and the drawer share this background, so there is no seam.
   const shellStyle: CSSProperties = {
@@ -198,11 +294,11 @@ export function SiteNavNext({
   };
   const wordmark: CSSProperties = {
     fontFamily: FONT_LBL, fontSize: "0.92rem", fontWeight: 300, textTransform: "uppercase",
-    letterSpacing: "0.30em", color: DARK.head, userSelect: "none", lineHeight: 1,
+    letterSpacing: "0.30em", color: cHead, userSelect: "none", lineHeight: 1, transition: "color 350ms ease-out",
   };
   const navItem: CSSProperties = {
     fontFamily: FONT_LBL, fontSize: "0.76rem", fontWeight: 400, letterSpacing: "0.14em",
-    textTransform: "uppercase", lineHeight: 1, color: DARK.head, userSelect: "none",
+    textTransform: "uppercase", lineHeight: 1, color: cHead, userSelect: "none",
     textDecoration: "none", position: "relative", display: "inline-block", paddingBlock: "6px",
     paddingLeft: "1.3rem",
   };
@@ -258,7 +354,7 @@ export function SiteNavNext({
   };
 
   return (
-    <div data-scroll style={{ ...SS4_SMOOTHING, WebkitTapHighlightColor: "transparent" }}>
+    <div data-scroll ref={rootRef} style={{ ...SS4_SMOOTHING, WebkitTapHighlightColor: "transparent" }}>
       {/* click-away layer behind the open drawer */}
       {!isMobile && exploreOpen && (
         <div onClick={() => setExploreOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 998 }} aria-hidden="true" />
@@ -274,14 +370,14 @@ export function SiteNavNext({
                 const isExplore = t.label === "EXPLORE";
                 const active = section === t.label;
                 const hover = hoverKey === t.label;
-                const color = active || hover || (isExplore && exploreOpen) ? LIT : REST;
+                const color = active || hover || (isExplore && exploreOpen) ? cLit : cRest;
                 return (
                   <a
                     key={t.label}
                     href={t.href}
                     ref={isExplore ? exploreRef : undefined}
                     aria-current={active ? "page" : undefined}
-                    style={{ ...navItem, color, transition: "color 200ms ease-out" }}
+                    style={{ ...navItem, color, transition: "color 350ms ease-out" }}
                     onMouseEnter={isExplore ? onExploreEnter : () => onOtherEnter(t.label)}
                     onClick={isExplore ? (e) => { if (touchOnly() && !exploreOpen) { e.preventDefault(); setExploreOpen(true); } } : undefined}
                   >
@@ -298,7 +394,7 @@ export function SiteNavNext({
                 onMouseEnter={() => setHoverKey("c:audio")} onMouseLeave={() => setHoverKey(null)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0, lineHeight: 0, width: isMobile ? 44 : "auto", height: isMobile ? 44 : "auto", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 title={audioOn ? "Mute ambient audio" : "Play ambient audio"}>
-                <AudioIcon color={hoverKey === "c:audio" ? LIT : REST} on={audioPlaying !== undefined ? audioPlaying : audioOn} />
+                <AudioIcon color={hoverKey === "c:audio" ? cLit : cRest} on={audioPlaying !== undefined ? audioPlaying : audioOn} />
               </button>
             )}
             {(overlayOpen || !isMobile) && (
@@ -306,14 +402,14 @@ export function SiteNavNext({
                 onMouseEnter={() => setHoverKey("c:dark")} onMouseLeave={() => setHoverKey(null)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0, lineHeight: 0, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
-                <DarkLightIcon color={hoverKey === "c:dark" ? LIT : REST} isDark={isDark} />
+                <DarkLightIcon color={hoverKey === "c:dark" ? cLit : cRest} isDark={isDark} />
               </button>
             )}
             {isMobile && (
               <button onClick={() => setMenuOpen((v) => !v)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 title={menuOpen ? "Close menu" : "Open menu"}>
-                {menuOpen ? <CloseIcon color={DARK.head} /> : <HamburgerIcon color={DARK.head} />}
+                {menuOpen ? <CloseIcon color={DARK.head} /> : <HamburgerIcon color={cHead} />}
               </button>
             )}
           </div>
@@ -414,11 +510,11 @@ export function SiteNavNext({
 function AudioIcon({ color, on }: { color: string; on: boolean }) {
   return (
     <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
-      <path d="M1.5 5.25v4.5H4.5L8.5 13.5v-12L4.5 5.25H1.5z" stroke={color} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M1.5 5.25v4.5H4.5L8.5 13.5v-12L4.5 5.25H1.5z" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.1" strokeLinejoin="round" />
       {on && (
         <>
-          <path d="M10.5 5.25c.9.65 1.4 1.5 1.4 2.25s-.5 1.6-1.4 2.25" stroke={color} strokeWidth="1.1" strokeLinecap="round" />
-          <path d="M12.5 3.5c1.5 1.1 2.2 2.5 2.2 4s-.7 2.9-2.2 4" stroke={color} strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M10.5 5.25c.9.65 1.4 1.5 1.4 2.25s-.5 1.6-1.4 2.25" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M12.5 3.5c1.5 1.1 2.2 2.5 2.2 4s-.7 2.9-2.2 4" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
         </>
       )}
     </svg>
@@ -428,9 +524,9 @@ function AudioIcon({ color, on }: { color: string; on: boolean }) {
 function HamburgerIcon({ color }: { color: string }) {
   return (
     <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-      <line x1="0" y1="1"  x2="22" y2="1"  stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="6" y1="7"  x2="22" y2="7"  stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="0" y1="13" x2="22" y2="13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="0" y1="1"  x2="22" y2="1"  style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="6" y1="7"  x2="22" y2="7"  style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="0" y1="13" x2="22" y2="13" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -438,8 +534,8 @@ function HamburgerIcon({ color }: { color: string }) {
 function CloseIcon({ color }: { color: string }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <line x1="2" y1="2" x2="14" y2="14" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
-      <line x1="14" y1="2" x2="2"  y2="14" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="2" y1="2" x2="14" y2="14" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="14" y1="2" x2="2"  y2="14" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -450,8 +546,8 @@ function DarkLightIcon({ color, isDark }: { color: string; isDark: boolean }) {
       width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
       style={{ transform: isDark ? "none" : "scaleX(-1)", transformOrigin: "center", transition: "transform 300ms ease" }}
     >
-      <circle cx="8" cy="8" r="6" stroke={color} strokeWidth="1.2" />
-      <path d="M8 2 A6 6 0 0 1 8 14 Z" fill={color} />
+      <circle cx="8" cy="8" r="6" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.2" />
+      <path d="M8 2 A6 6 0 0 1 8 14 Z" style={{ fill: color, transition: "fill 350ms ease-out" }} />
     </svg>
   );
 }

@@ -152,8 +152,8 @@ function Photo({ src, position, tk, eager, stack, vignette }: { src: string; pos
         </div>
       )}
       {vignette ? (
-        // Observe's edge vignette, even all round (no lower-half mask: there is no caption bowl on these cards).
-        <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "multiply", background: "radial-gradient(ellipse farthest-corner at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 58%, rgba(10,8,6,0.46) 100%)" }} />
+        // Observe's edge vignette (here in a blue slate, so pale skies are not greyed), even all round (no lower-half mask: there is no caption bowl on these cards).
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "multiply", background: "radial-gradient(ellipse farthest-corner at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,255,255,1) 58%, rgba(38,54,82,0.42) 100%)" }} />
       ) : (
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(26,23,20,0.5) 0%, transparent 55%)" }} />
       )}
