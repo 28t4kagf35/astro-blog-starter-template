@@ -269,10 +269,12 @@ export function SiteNavNext({
     glass: { bg: GLASS_BG, blur: "blur(22px)" },
   } as const;
   const drawerOpen = !isMobile && exploreOpen;
-  // Dark ink on a light picture: only while the bar has no dark glass of its own (not "glass", not the
-  // open drawer or menu); the bar's dark tint is dropped then, since dark ink needs a light ground.
+  // Dark ink on a light picture: only while the bar is not on its dark glass state, the open drawer or
+  // the open menu; the bar then swaps its dark tint for a pale one, since dark ink needs a light ground.
   const onLight = tone === "dark" && scrollState !== "glass" && !overlayOpen && !menuOpen && !drawerOpen;
-  const look = overlayOpen || onLight ? BAR_LOOK.ghost : BAR_LOOK[scrollState];
+  // On a light picture the bar gets a pale, cool frosted pane (dark ink on it); blur grows once scrolled off the top.
+  const LIGHT_PANE = { bg: "rgba(236,241,247,0.34)", blur: scrollState === "soft" ? "blur(14px)" : "blur(5px)" };
+  const look = overlayOpen ? BAR_LOOK.ghost : onLight ? LIGHT_PANE : BAR_LOOK[scrollState];
   const cHead = onLight ? INK.head : DARK.head;
   const cLit = onLight ? INK.lit : LIT;
   const cRest = onLight ? INK.rest : REST;

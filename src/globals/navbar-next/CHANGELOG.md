@@ -4,8 +4,9 @@
 
 - The bar adapts to a light picture behind it (sky and the like): it reads the brightness of the picture
   under the bar, on load and while scrolling, and when that is above 0.62 the wordmark, labels and icons
-  ease (0.35 s) to a dark ink (`#1A1714`, resting `#4A443D`); they ease back below 0.52. The bar's own dark
-  tint is dropped while the ink is dark. It never applies on the dark glass state, the open drawer or the
+  ease (0.35 s) to a dark ink (`#1A1714`, resting `#4A443D`); they ease back below 0.52. While the ink is
+  dark the bar's dark tint is swapped for a pale cool frosted pane (`rgba(236,241,247,0.34)`, blur 5px at the top,
+  14px once scrolled), so the bar always has a pane and only its colour follows the ink. It never applies on the dark glass state, the open drawer or the
   open mobile menu, which keep the light ink. If the picture cannot be read, the ink stays light.
 - A page can decide for itself: `data-nav-ink="dark"` or `"light"` on an element behind the bar.
 - Culture v4 and v5 show their place in the menu (Explore and Culture & History marked).
