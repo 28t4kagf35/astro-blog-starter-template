@@ -91,8 +91,8 @@ export function withShell<C>(Page: ComponentType<{ content: C } & ShellPageProps
           registerAudioToggle={registerAudioToggle}
           onAudioStateChange={onAudioStateChange}
         />
-        {/* First footer (draft): shown on the -v2 sandbox pages only. */}
-        {/-v\d+$/.test(path.replace(/\/+$/, "")) && <SiteFooterNext isDark={isDark} />}
+        {/* Footer (canon v1.2): on the -vN preview pages and on the live Observe and Culture & History pages. */}
+        {(/-v\d+$/.test(path.replace(/\/+$/, "")) || /^\/explore\/(nature\/observe|culture-history)(\/|$)/.test(path)) && <SiteFooterNext isDark={isDark} />}
       </>
     );
   };

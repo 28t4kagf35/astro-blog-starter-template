@@ -12,8 +12,6 @@ import WaterfallPage from "../page-types/waterfall/index.tsx";
 import MasterGuidePage from "../page-types/master-guide/index.tsx";
 import LearnArticlePage from "../page-types/learn-article/index.tsx";
 import ExperienceArticlePage from "../page-types/experience-article/index.tsx";
-import CultureFeedPage from "../page-types/culture-feed/index.tsx";
-import ObserveFeedPage from "../page-types/observe-feed/index.tsx";
 import ActivityPage from "../page-types/activity/index.tsx";
 import HomePage from "../page-types/home/index.tsx";
 import CabinPage from "../page-types/cabin/index.tsx";
@@ -53,8 +51,10 @@ if (!(PAGE_TYPES as readonly string[]).includes(page.type)) {
 	{page.type === "masterGuide" && <MasterGuidePage client:load content={page.content} />}
 	{page.type === "learnArticle" && <LearnArticlePage client:load content={page.content} />}
 	{page.type === "experienceArticle" && <ExperienceArticlePage client:load content={page.content} />}
-	{page.type === "cultureFeed" && <CultureFeedPage client:load content={page.content} />}
-	{page.type === "observeFeed" && <ObserveFeedPage client:load content={page.content} />}
+	{/* Live Culture & History pages (index and the 15 story addresses): the canon v5 page type. */}
+	{page.type === "cultureFeed" && <CultureFeedV5Page client:load content={page.content as any} />}
+	{/* Live Observe page: the canon v3 page type. */}
+	{page.type === "observeFeed" && <ObserveFeedV3Page client:load content={page.content as any} />}
 	{page.type === "activity" && <ActivityPage client:load content={page.content} />}
 	{page.type === "home" && <HomePage client:load content={page.content} />}
 	{page.type === "cabin" && <CabinPage client:load content={page.content} />}
