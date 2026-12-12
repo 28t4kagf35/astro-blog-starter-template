@@ -270,11 +270,9 @@ export function SiteNavNext({
   } as const;
   const drawerOpen = !isMobile && exploreOpen;
   // Dark ink on a light picture: only while the bar is not on its dark glass state, the open drawer or
-  // the open menu; the bar then swaps its dark tint for a pale one, since dark ink needs a light ground.
+  // the open menu; the bar then has no tint at all (bare, so no colour can clash with the picture); the dark glass returns with the light ink.
   const onLight = tone === "dark" && scrollState !== "glass" && !overlayOpen && !menuOpen && !drawerOpen;
-  // On a light picture the bar gets a pale, cool frosted pane (dark ink on it); blur grows once scrolled off the top.
-  const LIGHT_PANE = { bg: "rgba(236,241,247,0.34)", blur: scrollState === "soft" ? "blur(14px)" : "blur(5px)" };
-  const look = overlayOpen ? BAR_LOOK.ghost : onLight ? LIGHT_PANE : BAR_LOOK[scrollState];
+  const look = overlayOpen || onLight ? BAR_LOOK.ghost : BAR_LOOK[scrollState];
   const cHead = onLight ? INK.head : DARK.head;
   const cLit = onLight ? INK.lit : LIT;
   const cRest = onLight ? INK.rest : REST;

@@ -11,8 +11,8 @@
     "navbar-next": {
       "version": "2.0.4",
       "status": "draft",
-      "source": "this repo; candidate 2.0.4: ink adapts to light pictures behind the bar, with a pale frosted pane; marks /culture-v3 to /culture-v5 and /observe-v3 as current in the menu; builds on canon Navbar v2.2 (canon/navbar-v2.2)",
-      "fingerprint": "1940488bcd0878e9eaf03cdff354a5700aed3a215094c2a8c876c79489bf17cf",
+      "source": "this repo; candidate 2.0.4: ink adapts to light pictures behind the bar, bare while the ink is dark; marks /culture-v3 to /culture-v5 and /observe-v3 as current in the menu; builds on canon Navbar v2.2 (canon/navbar-v2.2)",
+      "fingerprint": "49042d59a55f91980aa6a64d4dfda0bddad1cd8139129162dbc2de1360dfcc55",
       "basedOn": "navbar-next 2.0.2 (canon/navbar-v2.2)"
     },
     "footer-next": {
