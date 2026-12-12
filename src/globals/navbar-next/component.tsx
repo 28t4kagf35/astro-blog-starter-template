@@ -74,7 +74,7 @@ function getSample(src: string): Promise<Sample | null> {
 const pct = (v: string) => (v.endsWith("%") ? Math.min(1, Math.max(0, parseFloat(v) / 100)) : 0.5);
 /** Brightness of what is under the bar, or null when no readable picture is there. A page can
  *  decide for itself with data-nav-ink="dark" or "light" on an element behind the bar. */
-async function brightnessUnder(root: HTMLElement | null, barH: number): Promise<number | null> {
+async function brightnessUnder(root: HTMLElement | null, barH: number, dir: number): Promise<number | null> {
   const els = document.elementsFromPoint(window.innerWidth / 2, barH / 2);
   for (const el of els) {
     if (root && root.contains(el)) continue;
@@ -91,8 +91,12 @@ async function brightnessUnder(root: HTMLElement | null, barH: number): Promise<
     const pos = (cs.objectPosition || "50% 50%").split(" ");
     const ox = (r.width - nw * kx) * pct(pos[0] || "50%"), oy = (r.height - nh * ky) * pct(pos[1] || "50%");
     let sum = 0, n = 0;
-    for (let xi = 0; xi < 12; xi++) for (const fy of [0.25, 0.5, 0.75]) {
-      const sx = window.innerWidth * (xi + 0.5) / 12, sy = barH * fy;
+    // Rows under the bar, plus a look-ahead strip on the side the content is arriving from (scroll direction).
+    const rows = [barH * 0.25, barH * 0.5, barH * 0.75];
+    if (dir > 0) rows.push(barH + 18, barH + 36, barH + 54);
+    else if (dir < 0) rows.push(-18, -36, -54);
+    for (let xi = 0; xi < 12; xi++) for (const sy of rows) {
+      const sx = window.innerWidth * (xi + 0.5) / 12;
       const u = Math.floor(((sx - r.left - ox) / kx) / nw * sm.w), v = Math.floor(((sy - r.top - oy) / ky) / nh * sm.h);
       if (u < 0 || v < 0 || u >= sm.w || v >= sm.h) continue;
       const i = (v * sm.w + u) * 4;
@@ -216,9 +220,9 @@ export function SiteNavNext({
   useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
   // Tone of the ink: read the picture behind the bar now and while scrolling.
   useEffect(() => {
-    let raf = 0, alive = true, cur: "light" | "dark" = "light";
+    let raf = 0, alive = true, cur: "light" | "dark" = "light", lastY = window.scrollY, dir = 0;
     const run = async () => {
-      const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H);
+      const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H, dir);
       if (!alive) return;
       let next = cur;
       if (b == null) next = "light";
@@ -226,15 +230,16 @@ export function SiteNavNext({
       else if (cur === "dark" && b < LIGHT_OFF) next = "light";
       if (next !== cur) { cur = next; setTone(next); }
     };
+    const onScroll = () => { const y = window.scrollY; if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y; } queue(); };
     const queue = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; void run(); }); };
-    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", queue);
     document.addEventListener("load", queue, true);
     const timers = [150, 600, 1500, 3500].map((ms) => setTimeout(queue, ms));
     queue();
     return () => {
       alive = false; if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue);
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", queue);
       document.removeEventListener("load", queue, true); timers.forEach(clearTimeout);
     };
   }, [isMobile, currentPath]);
@@ -294,7 +299,7 @@ export function SiteNavNext({
   };
   const wordmark: CSSProperties = {
     fontFamily: FONT_LBL, fontSize: "0.92rem", fontWeight: 300, textTransform: "uppercase",
-    letterSpacing: "0.30em", color: cHead, userSelect: "none", lineHeight: 1, transition: "color 350ms ease-out",
+    letterSpacing: "0.30em", color: cHead, userSelect: "none", lineHeight: 1, transition: "color 220ms ease-out",
   };
   const navItem: CSSProperties = {
     fontFamily: FONT_LBL, fontSize: "0.76rem", fontWeight: 400, letterSpacing: "0.14em",
@@ -377,7 +382,7 @@ export function SiteNavNext({
                     href={t.href}
                     ref={isExplore ? exploreRef : undefined}
                     aria-current={active ? "page" : undefined}
-                    style={{ ...navItem, color, transition: "color 350ms ease-out" }}
+                    style={{ ...navItem, color, transition: "color 220ms ease-out" }}
                     onMouseEnter={isExplore ? onExploreEnter : () => onOtherEnter(t.label)}
                     onClick={isExplore ? (e) => { if (touchOnly() && !exploreOpen) { e.preventDefault(); setExploreOpen(true); } } : undefined}
                   >
@@ -510,11 +515,11 @@ export function SiteNavNext({
 function AudioIcon({ color, on }: { color: string; on: boolean }) {
   return (
     <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
-      <path d="M1.5 5.25v4.5H4.5L8.5 13.5v-12L4.5 5.25H1.5z" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M1.5 5.25v4.5H4.5L8.5 13.5v-12L4.5 5.25H1.5z" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.1" strokeLinejoin="round" />
       {on && (
         <>
-          <path d="M10.5 5.25c.9.65 1.4 1.5 1.4 2.25s-.5 1.6-1.4 2.25" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
-          <path d="M12.5 3.5c1.5 1.1 2.2 2.5 2.2 4s-.7 2.9-2.2 4" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M10.5 5.25c.9.65 1.4 1.5 1.4 2.25s-.5 1.6-1.4 2.25" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M12.5 3.5c1.5 1.1 2.2 2.5 2.2 4s-.7 2.9-2.2 4" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
         </>
       )}
     </svg>
@@ -524,9 +529,9 @@ function AudioIcon({ color, on }: { color: string; on: boolean }) {
 function HamburgerIcon({ color }: { color: string }) {
   return (
     <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-      <line x1="0" y1="1"  x2="22" y2="1"  style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="6" y1="7"  x2="22" y2="7"  style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="0" y1="13" x2="22" y2="13" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="0" y1="1"  x2="22" y2="1"  style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="6" y1="7"  x2="22" y2="7"  style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="0" y1="13" x2="22" y2="13" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -534,8 +539,8 @@ function HamburgerIcon({ color }: { color: string }) {
 function CloseIcon({ color }: { color: string }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <line x1="2" y1="2" x2="14" y2="14" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.4" strokeLinecap="round" />
-      <line x1="14" y1="2" x2="2"  y2="14" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="2" y1="2" x2="14" y2="14" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="14" y1="2" x2="2"  y2="14" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -546,8 +551,8 @@ function DarkLightIcon({ color, isDark }: { color: string; isDark: boolean }) {
       width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
       style={{ transform: isDark ? "none" : "scaleX(-1)", transformOrigin: "center", transition: "transform 300ms ease" }}
     >
-      <circle cx="8" cy="8" r="6" style={{ stroke: color, transition: "stroke 350ms ease-out" }} strokeWidth="1.2" />
-      <path d="M8 2 A6 6 0 0 1 8 14 Z" style={{ fill: color, transition: "fill 350ms ease-out" }} />
+      <circle cx="8" cy="8" r="6" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.2" />
+      <path d="M8 2 A6 6 0 0 1 8 14 Z" style={{ fill: color, transition: "fill 220ms ease-out" }} />
     </svg>
   );
 }
