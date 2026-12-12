@@ -16,6 +16,7 @@ version goes through the same gate again.
 | Footer | v1.1 (vignette, tablet margins) | `canon/footer-v1.1` | 2026-10-10 11:04 (+02:00) |
 | Footer | v1.2 (dark map a little more visible) | `canon/footer-v1.2` | 2026-10-28 13:20 (+01:00) |
 | Observe (page type) | v3 | no tag (page type); file `src/page-types/observe-feed-v3/ObserveFeedV3.tsx`, blob `3de3eddebfd3`, last changed in `d786a99` | 2026-12-07 11:23 (+01:00) |
+| Culture & History (page type) | v5 | no tag (page type); file `src/page-types/culture-feed-v5/CultureFeedV5.tsx`, blob `f7ae94abcb2a`, last changed in `90ab6ec` | 2026-12-12 12:17 (+01:00) |
 
 ## Navbar v1
 
@@ -168,3 +169,21 @@ caption bowl; the caption in `#E6E1D9`, weight 300). Details are in the Day 6 me
 
 **Not part of this:** making v3 the live Observe page. That is a separate decision; the live route
 `/explore/nature/observe` still shows the earlier page.
+
+## Culture & History v5 (page type)
+
+**Approved:** the design 2026-10-30 (phone, tablet, desktop; "v5 is done"); the card vignette in blue slate
+2026-12-12; registered as canon by the owner on 2026-12-12. Page types carry no tag and no lock: the reference
+is the file's git blob (above). A later change to this file is visible against it and goes through the same gate.
+Observe v3 (registered 2026-12-07) was confirmed canon again the same day; its file is unchanged.
+
+**What is settled**
+- Phone (under 600 px): swipe pager with the cover card (counter 0 / 15, "<< Swipe this card left to start", one
+  opening nudge of 15 px after 1 s), progress strip, next-card peek.
+- Tablet and desktop: one scrolling 600 px column; the shared hero with three lines (Explore · Culture & History /
+  Culture & History / 15 fun short stories about Norway); in-place "Read on", one story open at a time, at least
+  four lines of text before "Read on"; hero text on the body edge (option A, the shared `Hero`).
+- Card pictures: Observe's edge vignette all round, in blue slate `rgba(38,54,82,0.42)` (tablet and desktop).
+
+**Not part of this:** making v5 the live Culture page (the live route `/explore/culture-history` still shows the
+earlier page), and the indexing question (one page or 15 addresses), which is parked.
