@@ -11,6 +11,7 @@ version goes through the same gate again.
 | Navbar | v2 | `canon/navbar-v2` | 2026-10-07 16:37 (+02:00) |
 | Navbar | v2.1 (fix to v2) | `canon/navbar-v2.1` | 2026-10-08 15:56 (+02:00) |
 | Navbar | v2.2 (mobile menu closes after the toggles) | `canon/navbar-v2.2` | 2026-10-09 20:42 (+02:00) |
+| Navbar | v2.3 (ink adapts to light pictures) | `canon/navbar-v2.3` | 2026-12-12 12:14 (+01:00) |
 | Footer | v1 | `canon/footer-v1` | 2026-10-09 20:44 (+02:00) |
 | Footer | v1.1 (vignette, tablet margins) | `canon/footer-v1.1` | 2026-10-10 11:04 (+02:00) |
 | Footer | v1.2 (dark map a little more visible) | `canon/footer-v1.2` | 2026-10-28 13:20 (+01:00) |
@@ -80,6 +81,22 @@ stays canon; this is an addition. On the mobile menu (and tablet held upright), 
 dark/light toggle or the audio toggle closes the menu after a 200 ms beat, with the usual
 0.48 s fade, returning the visitor to the page. Desktop is unchanged. Locked as
 navbar-next 2.0.2.
+
+## Navbar v2.3 (addition to v2)
+
+**Approved:** 2026-12-12, by the owner, with a GO, after trying it on the preview pages. Navbar v2 stays
+canon; this is an addition. Locked as navbar-next 2.0.4 (2.0.3 was a draft step and never canon).
+
+**What is canon**
+- The bar reads the brightness of the picture behind it, on load and while scrolling, with a look-ahead of
+  about 54 px on the side the content arrives from. Above 0.62 the wordmark, labels and icons ease (0.22 s)
+  to a dark ink (`#1A1714`, resting `#4A443D`); below 0.52 they ease back to the light ink.
+- While the ink is dark the bar is bare (no tint, no blur); the dark glass returns with the light ink.
+- Never applies on the dark glass state, the open drawer or the open mobile menu. If a picture cannot be
+  read, the ink stays light. A page can decide with `data-nav-ink="dark"` or `"light"`.
+- The menu marks Culture v4 and v5 as current (Explore and Culture & History).
+
+**Where it applies:** every page, mounted only by the shell.
 
 ## Footer v1
 

@@ -1,6 +1,6 @@
 # navbar-next: changelog
 
-## 2.0.4 (candidate, builds on canon Navbar v2.2; awaits owner approval)
+## 2.0.4 (canon: Navbar v2.3, approved 2026-12-12; builds on canon Navbar v2.2)
 
 - The bar adapts to a light picture behind it (sky and the like): it reads the brightness of the picture
   under the bar, on load and while scrolling, and when that is above 0.62 the wordmark, labels and icons
@@ -14,7 +14,7 @@
 - A page can decide for itself: `data-nav-ink="dark"` or `"light"` on an element behind the bar.
 - Culture v4 and v5 show their place in the menu (Explore and Culture & History marked).
 
-## 2.0.3 (candidate step, folded into 2.0.4)
+## 2.0.3 (never canon; folded into 2.0.4)
 
 - The new Culture & History page (`/culture-v3`) and the new Observe page (`/observe-v3`) now show their
   place in the menu, like their v2 pages: Explore and the page's own item are marked as current.
