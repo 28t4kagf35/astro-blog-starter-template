@@ -67,6 +67,16 @@ export type SitePage =
 
 export const PAGE_TYPES = ["waterfall", "masterGuide", "learnArticle", "experienceArticle", "cultureFeed", "observeFeed", "activity", "home", "cabin", "homeV2", "cabinV2", "learnV2", "learnV3", "waterfallV2", "experienceV2", "experienceV3", "cultureV2", "cultureV3", "cultureV4", "cultureV5", "observeV2", "observeV3", "activityV2", "exploreHome", "activitiesHome", "previewIndex"] as const;
 
+// PREVIEW ONLY (/experience-v3): trial chapter titles for "Cold Water, Warm Birch", so the chapter look can be judged.
+// They are not in Sanity; the live article is unchanged. Remove when the chapter question is settled.
+function withTrialChapters(path: string, c: ExperienceV3Content): ExperienceV3Content {
+  if (!path.endsWith("/cold-water-warm-birch") || c.body.some((b) => b.kind === "heading") || c.body.length < 8) return c;
+  const body = [...c.body];
+  body.splice(6, 0, { kind: "heading", text: "Warm birch" });
+  body.splice(1, 0, { kind: "heading", text: "Cold water" });
+  return { ...c, body };
+}
+
 export async function buildSitePages(): Promise<SitePage[]> {
   const pages: SitePage[] = [
     ...(await homePages()),
@@ -88,7 +98,7 @@ export async function buildSitePages(): Promise<SitePage[]> {
     if (p.type === "home") pages.push({ ...p, path: "home-v2", type: "homeV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as HomeV2Content });
     if (p.type === "learnArticle" && !pages.some((x) => x.type === "learnV2")) pages.push({ ...p, path: "learn-v2", type: "learnV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as unknown as LearnV2Content });
     if (p.type === "learnArticle" && !pages.some((x) => x.type === "learnV3")) pages.push({ ...p, path: "learn-v3", type: "learnV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: p.content as unknown as LearnV3Content });
-    if (p.type === "experienceArticle" && !pages.some((x) => x.type === "experienceV3")) pages.push({ ...p, path: "experience-v3", type: "experienceV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: p.content as unknown as ExperienceV3Content });
+    if (p.type === "experienceArticle" && !pages.some((x) => x.type === "experienceV3")) pages.push({ ...p, path: "experience-v3", type: "experienceV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: withTrialChapters(p.path, p.content as unknown as ExperienceV3Content) });
     if (p.type === "experienceArticle" && !pages.some((x) => x.type === "experienceV2")) pages.push({ ...p, path: "experience-v2", type: "experienceV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as unknown as ExperienceV2Content });
     if (p.type === "cultureFeed" && !pages.some((x) => x.type === "cultureV2")) pages.push({ ...p, path: "culture-v2", type: "cultureV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as unknown as CultureFeedV2Content });
     if (p.type === "cultureFeed" && !pages.some((x) => x.type === "cultureV3")) pages.push({ ...p, path: "culture-v3", type: "cultureV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: p.content as unknown as CultureFeedV3Content });
