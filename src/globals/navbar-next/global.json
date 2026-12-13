@@ -1,7 +1,7 @@
 {
   "name": "navbar-next",
-  "version": "2.0.4",
-  "status": "canon Navbar v2.3 (2.0.4; builds on canon Navbar v2.2)",
+  "version": "2.0.5",
+  "status": "draft Navbar v2.4 (2.0.5; builds on canon Navbar v2.3); to be tagged canon after the owner checks it on his phone",
   "source": {
     "repo": "this repo",
     "note": "Canon navbar v2. Drawer on desktop, slide-up menu on mobile and tablet portrait, current-section marker. Based on navbar 1.2.0. See CHANGELOG."

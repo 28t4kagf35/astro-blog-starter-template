@@ -1,5 +1,14 @@
 # navbar-next: changelog
 
+## 2.0.5 (draft: Navbar v2.4; builds on canon Navbar v2.3; tag follows the owner's check on his phone)
+
+- Steadier ink on load. A photo whose brightness sits near the switching point made the ink flip twice
+  while a phone page settled (the sharper picture arriving, the browser bar folding away and the picture
+  re-cropping). Now, during the first 3.5 s of a page and for 1.2 s after the viewport changes, a change of
+  ink needs two agreeing readings about 250 ms apart. After that it is immediate, as before.
+- The switching points are wider apart: dark ink above 0.66, back to light ink below 0.46 (were 0.62 / 0.52).
+- Nothing else changes (look-ahead, 0.22 s fade, bare bar while the ink is dark, `data-nav-ink`).
+
 ## 2.0.4 (canon: Navbar v2.3, approved 2026-12-12; builds on canon Navbar v2.2)
 
 - The bar adapts to a light picture behind it (sky and the like): it reads the brightness of the picture

@@ -43,8 +43,11 @@ const EXPLORE: Cluster[] = [
 const INK = { head: "#1A1714", lit: "#1A1714", rest: "#4A443D" } as const;
 // Brightness (0 to 1) of the picture behind the bar: above ON the labels ease to dark ink,
 // below OFF they ease back (the gap stops flicker while scrolling).
-const LIGHT_ON = 0.62;
-const LIGHT_OFF = 0.52;
+const LIGHT_ON = 0.66;
+const LIGHT_OFF = 0.46;
+// While a page is settling (the first 3.5 s, and 1.2 s after the viewport changes, e.g. the phone's browser
+// bar folding away) a change of ink needs two agreeing readings ~250 ms apart; afterwards it is immediate.
+const SETTLE_MS = 3500, SETTLE_AFTER_RESIZE_MS = 1200, CONFIRM_MS = 250;
 type Sample = { w: number; h: number; d: Uint8ClampedArray };
 const samples = new Map<string, Promise<Sample | null>>();
 /** A small copy of a picture's pixels; null if the picture cannot be read (then the ink stays light). */
@@ -221,6 +224,8 @@ export function SiteNavNext({
   // Tone of the ink: read the picture behind the bar now and while scrolling.
   useEffect(() => {
     let raf = 0, alive = true, cur: "light" | "dark" = "light", lastY = window.scrollY, dir = 0;
+    let settleUntil = performance.now() + SETTLE_MS, cand: "light" | "dark" | null = null, candAt = 0;
+    const extra: ReturnType<typeof setTimeout>[] = [];
     const run = async () => {
       const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H, dir);
       if (!alive) return;
@@ -228,18 +233,25 @@ export function SiteNavNext({
       if (b == null) next = "light";
       else if (cur === "light" && b > LIGHT_ON) next = "dark";
       else if (cur === "dark" && b < LIGHT_OFF) next = "light";
-      if (next !== cur) { cur = next; setTone(next); }
+      if (next === cur) { cand = null; return; }
+      const now = performance.now();
+      if (now < settleUntil) {
+        if (cand !== next) { cand = next; candAt = now; extra.push(setTimeout(queue, CONFIRM_MS + 30)); return; }
+        if (now - candAt < CONFIRM_MS) { extra.push(setTimeout(queue, CONFIRM_MS + 30)); return; }
+      }
+      cand = null; cur = next; setTone(next);
     };
     const onScroll = () => { const y = window.scrollY; if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y; } queue(); };
     const queue = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; void run(); }); };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", queue);
+    const onResize = () => { settleUntil = Math.max(settleUntil, performance.now() + SETTLE_AFTER_RESIZE_MS); queue(); };
+    window.addEventListener("resize", onResize);
     document.addEventListener("load", queue, true);
     const timers = [150, 600, 1500, 3500].map((ms) => setTimeout(queue, ms));
     queue();
     return () => {
       alive = false; if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", queue);
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onResize); extra.forEach(clearTimeout);
       document.removeEventListener("load", queue, true); timers.forEach(clearTimeout);
     };
   }, [isMobile, currentPath]);

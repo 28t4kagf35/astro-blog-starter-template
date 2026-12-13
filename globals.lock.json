@@ -9,12 +9,11 @@
       "basedOn": "1.0.0 (canon/navbar-v1)"
     },
     "navbar-next": {
-      "version": "2.0.4",
-      "status": "canon",
-      "source": "this repo; canon Navbar v2.3 (adds: ink adapts to light pictures behind the bar), approved 2026-12-12; builds on canon Navbar v2.2 (canon/navbar-v2.2)",
-      "fingerprint": "c1564b6863bdaac000c154247c3bdccde422ebb6ce52016a8f031f565f9ea18a",
-      "basedOn": "navbar-next 2.0.2 (canon/navbar-v2.2)",
-      "canonTag": "canon/navbar-v2.3"
+      "version": "2.0.5",
+      "status": "draft",
+      "source": "this repo; draft Navbar v2.4 (steadier ink on load: two agreeing readings while a page settles, wider switching points), builds on canon Navbar v2.3 (canon/navbar-v2.3); to be tagged canon after the owner's check",
+      "fingerprint": "a536c2bfebeedb04de800728a2ca057c5c7d03abd5d1348caa14aafb20835f34",
+      "basedOn": "navbar-next 2.0.4 (canon/navbar-v2.3)"
     },
     "footer-next": {
       "version": "1.2.0",

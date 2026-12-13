@@ -227,15 +227,25 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
 
   let titled = 0;
   let lastBg: string = tk.bg;
+  // The lede belongs to the first chapter when the article opens with one short opening line (or a subtitle)
+  // and then a chapter title: it sits under that title (title, hairline, lede, text) instead of floating above it.
+  const intro0 = chapters[0] && chapters[0].title === undefined ? chapters[0] : null;
+  const ledeText = intro0 && chapters.length > 1 && chapters[1].title !== undefined
+    ? (intro0.blocks.length === 0 ? (content.subtitle || "") : intro0.blocks.length === 1 && intro0.blocks[0].kind === "paragraph" ? (intro0.blocks[0].text || "") : "")
+    : "";
+  const ledeInChapter = !!ledeText;
   const sections = chapters.map((ch, ci) => {
+    if (ledeInChapter && ci === 0) return null;
     const isTitled = ch.title !== undefined;
     const n = isTitled ? titled++ : -1;
     const bg = isTitled ? (n % 2 === 0 ? tk.bg : tk.surface) : tk.bg;
-    const joined = ci > 0 && bg === lastBg;
+    const isFirst = ci === 0 || (ledeInChapter && ci === 1);
+    const joined = !isFirst && bg === lastBg;
     lastBg = bg;
     const intro = ci === 0 && !isTitled;
+    const withLede = ledeInChapter && ci === 1;
     return (
-      <Section key={ci} bg={bg} first={ci === 0} joined={joined}>
+      <Section key={ci} bg={bg} first={isFirst} joined={joined}>
         {intro && content.subtitle && (
           <div style={{ marginBottom: ch.blocks.length ? (isMobile ? "2.4rem" : "3.2rem") : 0 }}>
             <div style={{ width: 28, height: 2, background: tk.accent, marginBottom: "1.4rem" }} />
@@ -244,7 +254,13 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
         )}
         {isTitled ? (
           <div>
-            <h2 style={{ margin: "0 0 2rem", maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 36, "wght" 300', fontStyle: "italic", fontWeight: 300, fontSize: titleSz, lineHeight: 1.15, letterSpacing: "-0.005em", color: tk.head }}>{ch.title}</h2>
+            <h2 style={{ margin: withLede ? "0 0 1.4rem" : "0 0 2rem", maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 36, "wght" 300', fontStyle: "italic", fontWeight: 300, fontSize: titleSz, lineHeight: 1.15, letterSpacing: "-0.005em", color: tk.head }}>{ch.title}</h2>
+            {withLede && (
+              <div style={{ marginBottom: "2.2rem" }}>
+                <div style={{ width: 28, height: 2, background: tk.accent, marginBottom: "1.4rem" }} />
+                <p style={{ margin: 0, maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 28', fontStyle: "italic", fontWeight: 300, fontSize: ledeSz, lineHeight: 1.45, letterSpacing: "-0.003em", color: tk.head }}>{ledeText}</p>
+              </div>
+            )}
             <div style={{ maxWidth: bodyMax }}>{renderBlocks(ch.blocks, `c${ci}`)}</div>
           </div>
         ) : ch.blocks.length ? (
