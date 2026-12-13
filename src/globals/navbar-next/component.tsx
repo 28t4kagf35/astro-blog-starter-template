@@ -377,6 +377,9 @@ export function SiteNavNext({
   const cHead = onLight ? INK.head : DARK.head;
   const cLit = onLight ? INK.lit : LIT;
   const cRest = onLight ? INK.rest : REST;
+  // Dark ink on a light picture looks thinner than light ink on glass: it gets a little more body (no change in width).
+  const bodyStroke: CSSProperties = { WebkitTextStrokeWidth: onLight ? "0.35px" : "0px", WebkitTextStrokeColor: "currentColor" };
+  const INK_FADE = "color 220ms ease-out, -webkit-text-stroke-width 220ms ease-out";
 
   // One surface: the bar and the drawer share this background, so there is no seam.
   const shellStyle: CSSProperties = {
@@ -395,7 +398,7 @@ export function SiteNavNext({
   };
   const wordmark: CSSProperties = {
     fontFamily: FONT_LBL, fontSize: "0.92rem", fontWeight: 300, textTransform: "uppercase",
-    letterSpacing: "0.30em", color: cHead, userSelect: "none", lineHeight: 1, transition: "color 220ms ease-out",
+    letterSpacing: "0.30em", color: cHead, userSelect: "none", lineHeight: 1, transition: INK_FADE, ...bodyStroke,
   };
   const navItem: CSSProperties = {
     fontFamily: FONT_LBL, fontSize: "0.76rem", fontWeight: 400, letterSpacing: "0.14em",
@@ -478,7 +481,7 @@ export function SiteNavNext({
                     href={t.href}
                     ref={isExplore ? exploreRef : undefined}
                     aria-current={active ? "page" : undefined}
-                    style={{ ...navItem, color, transition: "color 220ms ease-out" }}
+                    style={{ ...navItem, color, transition: INK_FADE, ...bodyStroke }}
                     onMouseEnter={isExplore ? onExploreEnter : () => onOtherEnter(t.label)}
                     onClick={isExplore ? (e) => { if (touchOnly() && !exploreOpen) { e.preventDefault(); setExploreOpen(true); } } : undefined}
                   >
@@ -495,7 +498,7 @@ export function SiteNavNext({
                 onMouseEnter={() => setHoverKey("c:audio")} onMouseLeave={() => setHoverKey(null)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0, lineHeight: 0, width: isMobile ? 44 : "auto", height: isMobile ? 44 : "auto", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 title={audioOn ? "Mute ambient audio" : "Play ambient audio"}>
-                <AudioIcon color={hoverKey === "c:audio" ? cLit : cRest} on={audioPlaying !== undefined ? audioPlaying : audioOn} />
+                <AudioIcon bold={onLight} color={hoverKey === "c:audio" ? cLit : cRest} on={audioPlaying !== undefined ? audioPlaying : audioOn} />
               </button>
             )}
             {(overlayOpen || !isMobile) && (
@@ -503,14 +506,14 @@ export function SiteNavNext({
                 onMouseEnter={() => setHoverKey("c:dark")} onMouseLeave={() => setHoverKey(null)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0, lineHeight: 0, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
-                <DarkLightIcon color={hoverKey === "c:dark" ? cLit : cRest} isDark={isDark} />
+                <DarkLightIcon bold={onLight} color={hoverKey === "c:dark" ? cLit : cRest} isDark={isDark} />
               </button>
             )}
             {isMobile && (
               <button onClick={() => setMenuOpen((v) => !v)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: 0, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
                 title={menuOpen ? "Close menu" : "Open menu"}>
-                {menuOpen ? <CloseIcon color={DARK.head} /> : <HamburgerIcon color={cHead} />}
+                {menuOpen ? <CloseIcon color={DARK.head} /> : <HamburgerIcon bold={onLight} color={cHead} />}
               </button>
             )}
           </div>
@@ -608,26 +611,28 @@ export function SiteNavNext({
 }
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
-function AudioIcon({ color, on }: { color: string; on: boolean }) {
+function AudioIcon({ color, on, bold }: { color: string; on: boolean; bold?: boolean }) {
+  const sw = (w: number) => ({ stroke: color, strokeWidth: bold ? w + 0.3 : w, transition: "stroke 220ms ease-out, stroke-width 220ms ease-out" });
   return (
     <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
-      <path d="M1.5 5.25v4.5H4.5L8.5 13.5v-12L4.5 5.25H1.5z" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M1.5 5.25v4.5H4.5L8.5 13.5v-12L4.5 5.25H1.5z" style={sw(1.1)} strokeLinejoin="round" />
       {on && (
         <>
-          <path d="M10.5 5.25c.9.65 1.4 1.5 1.4 2.25s-.5 1.6-1.4 2.25" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
-          <path d="M12.5 3.5c1.5 1.1 2.2 2.5 2.2 4s-.7 2.9-2.2 4" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M10.5 5.25c.9.65 1.4 1.5 1.4 2.25s-.5 1.6-1.4 2.25" style={sw(1.1)} strokeLinecap="round" />
+          <path d="M12.5 3.5c1.5 1.1 2.2 2.5 2.2 4s-.7 2.9-2.2 4" style={sw(1.1)} strokeLinecap="round" />
         </>
       )}
     </svg>
   );
 }
 
-function HamburgerIcon({ color }: { color: string }) {
+function HamburgerIcon({ color, bold }: { color: string; bold?: boolean }) {
+  const sw = (w: number) => ({ stroke: color, strokeWidth: bold ? w + 0.3 : w, transition: "stroke 220ms ease-out, stroke-width 220ms ease-out" });
   return (
     <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-      <line x1="0" y1="1"  x2="22" y2="1"  style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="6" y1="7"  x2="22" y2="7"  style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="0" y1="13" x2="22" y2="13" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="0" y1="1"  x2="22" y2="1"  style={sw(1.5)} strokeLinecap="round" />
+      <line x1="6" y1="7"  x2="22" y2="7"  style={sw(1.5)} strokeLinecap="round" />
+      <line x1="0" y1="13" x2="22" y2="13" style={sw(1.5)} strokeLinecap="round" />
     </svg>
   );
 }
@@ -641,13 +646,14 @@ function CloseIcon({ color }: { color: string }) {
   );
 }
 
-function DarkLightIcon({ color, isDark }: { color: string; isDark: boolean }) {
+function DarkLightIcon({ color, isDark, bold }: { color: string; isDark: boolean; bold?: boolean }) {
+  const sw = (w: number) => ({ stroke: color, strokeWidth: bold ? w + 0.3 : w, transition: "stroke 220ms ease-out, stroke-width 220ms ease-out" });
   return (
     <svg
       width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
       style={{ transform: isDark ? "none" : "scaleX(-1)", transformOrigin: "center", transition: "transform 300ms ease" }}
     >
-      <circle cx="8" cy="8" r="6" style={{ stroke: color, transition: "stroke 220ms ease-out" }} strokeWidth="1.2" />
+      <circle cx="8" cy="8" r="6" style={sw(1.2)} />
       <path d="M8 2 A6 6 0 0 1 8 14 Z" style={{ fill: color, transition: "fill 220ms ease-out" }} />
     </svg>
   );

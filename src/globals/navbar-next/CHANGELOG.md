@@ -1,5 +1,13 @@
 # navbar-next: changelog
 
+## 2.0.6 (draft: Navbar v2.5; builds on canon Navbar v2.4; tag follows the owner's check on his phone)
+
+- Dark ink gets a little more body, because dark on a light picture looks thinner than light ink on glass.
+  While the ink is dark the wordmark and the labels get a 0.35 px outline in their own colour (no change in
+  width, so nothing shifts), and the icons are drawn 0.3 px heavier (menu lines 1.5 to 1.8 px, sound icon
+  1.1 to 1.4 px, theme icon 1.2 to 1.5 px). Both ease in and out with the 0.22 s ink fade. The light ink is
+  unchanged. (The close icon only shows with the menu open, where the ink is always light.)
+
 ## 2.0.5 (canon: Navbar v2.4, approved 2026-12-13; builds on canon Navbar v2.3)
 
 - Steadier ink on load. A photo whose brightness sits near the switching point made the ink flip twice
