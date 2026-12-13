@@ -227,8 +227,8 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
 
   let titled = 0;
   let lastBg: string = tk.bg;
-  // The lede belongs to the first chapter when the article opens with one short opening line (or a subtitle)
-  // and then a chapter title: it sits under that title (title, hairline, lede, text) instead of floating above it.
+  // The opening line (or subtitle) belongs to the first chapter when the article opens with it and then a chapter
+  // title: it becomes the first ordinary paragraph under that title instead of floating above it.
   const intro0 = chapters[0] && chapters[0].title === undefined ? chapters[0] : null;
   const ledeText = intro0 && chapters.length > 1 && chapters[1].title !== undefined
     ? (intro0.blocks.length === 0 ? (content.subtitle || "") : intro0.blocks.length === 1 && intro0.blocks[0].kind === "paragraph" ? (intro0.blocks[0].text || "") : "")
@@ -254,14 +254,8 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
         )}
         {isTitled ? (
           <div>
-            <h2 style={{ margin: withLede ? "0 0 1.4rem" : "0 0 2rem", maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 36, "wght" 300', fontStyle: "italic", fontWeight: 300, fontSize: titleSz, lineHeight: 1.15, letterSpacing: "-0.005em", color: tk.head }}>{ch.title}</h2>
-            {withLede && (
-              <div style={{ marginBottom: "2.2rem" }}>
-                <div style={{ width: 28, height: 2, background: tk.accent, marginBottom: "1.4rem" }} />
-                <p style={{ margin: 0, maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 28', fontStyle: "italic", fontWeight: 300, fontSize: ledeSz, lineHeight: 1.45, letterSpacing: "-0.003em", color: tk.head }}>{ledeText}</p>
-              </div>
-            )}
-            <div style={{ maxWidth: bodyMax }}>{renderBlocks(ch.blocks, `c${ci}`)}</div>
+            <h2 style={{ margin: "0 0 2rem", maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 36, "wght" 300', fontStyle: "italic", fontWeight: 300, fontSize: titleSz, lineHeight: 1.15, letterSpacing: "-0.005em", color: tk.head }}>{ch.title}</h2>
+            <div style={{ maxWidth: bodyMax }}>{renderBlocks(withLede ? [{ kind: "paragraph", text: ledeText } as ExperienceV3Block, ...ch.blocks] : ch.blocks, `c${ci}`)}</div>
           </div>
         ) : ch.blocks.length ? (
           <div style={{ maxWidth: bodyMax }}>{renderBlocks(ch.blocks, `c${ci}`)}</div>
