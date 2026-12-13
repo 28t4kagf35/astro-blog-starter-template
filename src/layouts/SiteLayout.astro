@@ -29,6 +29,13 @@ const FONTS_HREF =
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="stylesheet" href={FONTS_HREF} data-brand-fonts="1" />
+		<!-- The server cannot know the screen size, so it paints the wide layout first. The page stays hidden
+		     until the shell has measured the screen (class removed there); 2.5 s is the safety net. -->
+		<script is:inline>
+			document.documentElement.classList.add("vp-pending");
+			setTimeout(function () { document.documentElement.classList.remove("vp-pending"); }, 2500);
+		</script>
+		<noscript><style>html.vp-pending body { opacity: 1 !important; }</style></noscript>
 	</head>
 	<body>
 		<slot />

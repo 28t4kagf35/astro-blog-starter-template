@@ -12,4 +12,10 @@ html {
 body {
 	margin: 0;
 	overscroll-behavior-y: none;
+	transition: opacity 0.28s ease;
+}
+
+/* Before the shell has measured the screen the server's wide-screen first paint must not show on a phone. */
+html.vp-pending body {
+	opacity: 0;
 }

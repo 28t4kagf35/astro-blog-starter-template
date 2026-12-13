@@ -28,6 +28,16 @@ export function withShell<C>(Page: ComponentType<{ content: C } & ShellPageProps
   return function ShellPage({ content }: { content: C }) {
     const [isDark, setIsDark] = useState(true);
     const [audioPlaying, setAudioPlaying] = useState(false);
+    // The server paints the wide layout; the page stays hidden (see SiteLayout) until this first pass on the
+    // client has measured the screen and every breakpoint has settled, then it fades in.
+    const [ready, setReady] = useState(false);
+    useEffect(() => { setReady(true); }, []);
+    useEffect(() => {
+      if (!ready) return;
+      let r2 = 0;
+      const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => document.documentElement.classList.remove("vp-pending")); });
+      return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+    }, [ready]);
     // The canon navbar (v2) is shown on every page.
     const [path, setPath] = useState("");
     useEffect(() => { setPath(window.location.pathname); }, []);
