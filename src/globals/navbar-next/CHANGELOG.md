@@ -6,6 +6,9 @@
   while a phone page settled (the sharper picture arriving, the browser bar folding away and the picture
   re-cropping). Now, during the first 3.5 s of a page and for 1.2 s after the viewport changes, a change of
   ink needs two agreeing readings about 250 ms apart. After that it is immediate, as before.
+- The bar now reads what is SEEN behind it, not the raw photo: it takes into account the dark fade a page
+  paints over its picture (linear gradients and plain tints, with their opacity). Before, the bar over the
+  dark foot of a hero still read the bright snow underneath and kept its dark ink, which then vanished.
 - The switching points are wider apart: dark ink above 0.66, back to light ink below 0.46 (were 0.62 / 0.52).
 - Nothing else changes (look-ahead, 0.22 s fade, bare bar while the ink is dark, `data-nav-ink`).
 

@@ -74,6 +74,68 @@ function getSample(src: string): Promise<Sample | null> {
   }
   return p;
 }
+/** What lies on top of the picture (the hero's dark fade, an intro veil): the bar must read what is SEEN,
+ *  not the raw photo. Only linear gradients and plain tints are understood; anything else is ignored. */
+type Overlay = { rect: DOMRect; flat: number | null; flatLum: number; dir: "up" | "down"; stops: { p: number; a: number; l: number }[] };
+const lumOf = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+function splitTop(v: string): string[] {
+  const out: string[] = []; let d = 0, cur = "";
+  for (const ch of v) { if (ch === "(") d++; if (ch === ")") d--; if (ch === "," && d === 0) { out.push(cur.trim()); cur = ""; } else cur += ch; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function parseColour(c: string): { l: number; a: number } | null {
+  if (c === "transparent") return { l: 0, a: 0 };
+  const m = c.match(/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?\s*\)/);
+  if (!m) return null;
+  const a = m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+  return { l: lumOf(+m[1], +m[2], +m[3]), a };
+}
+function overlayOf(el: Element): Overlay | null {
+  const cs = getComputedStyle(el);
+  const rect = el.getBoundingClientRect();
+  const bi = cs.backgroundImage || "";
+  const op = Math.min(1, Math.max(0, parseFloat(cs.opacity || "1")));
+  if (cs.display === "none" || cs.visibility === "hidden" || op === 0) return null;
+  if (bi.startsWith("linear-gradient(") && bi.endsWith(")")) {
+    const parts = splitTop(bi.slice("linear-gradient(".length, -1));
+    let dir: "up" | "down" = "down";
+    if (/^to\s/.test(parts[0]) || /deg$/.test(parts[0])) {
+      const d = parts.shift() as string;
+      if (d === "to top" || d === "0deg") dir = "up"; else if (d === "to bottom" || d === "180deg") dir = "down"; else return null;
+    }
+    const stops: { p: number; a: number; l: number }[] = [];
+    parts.forEach((part, i) => {
+      const m = part.match(/^(.*?)(?:\s+([\d.]+)%)?$/);
+      const col = m ? parseColour(m[1].trim()) : null;
+      if (!col) return;
+      stops.push({ p: m && m[2] !== undefined ? parseFloat(m[2]) / 100 : i / Math.max(1, parts.length - 1), a: col.a * op, l: col.l });
+    });
+    if (stops.length < 2 || stops.length !== parts.length) return null;
+    return { rect, flat: null, flatLum: 0, dir, stops };
+  }
+  const bc = parseColour(cs.backgroundColor || "");
+  if (bc && bc.a > 0 && (bi === "none" || bi === "")) return { rect, flat: bc.a * op, flatLum: bc.l, dir: "down", stops: [] };
+  return null;
+}
+/** Brightness of one picture pixel after the overlays on top of it, at screen height sy. */
+function seen(l0: number, overlays: Overlay[], sy: number): number {
+  let l = l0;
+  for (const o of overlays) {
+    let a: number, lo: number;
+    if (o.flat !== null) { a = o.flat; lo = o.flatLum; }
+    else {
+      const h = o.rect.height || 1;
+      const t = Math.min(1, Math.max(0, o.dir === "up" ? (o.rect.bottom - sy) / h : (sy - o.rect.top) / h));
+      let i = 0; while (i < o.stops.length - 2 && t > o.stops[i + 1].p) i++;
+      const s0 = o.stops[i], s1 = o.stops[i + 1];
+      const span = s1.p - s0.p, k = span > 0 ? Math.min(1, Math.max(0, (t - s0.p) / span)) : 1;
+      a = s0.a + (s1.a - s0.a) * k; lo = s0.l + (s1.l - s0.l) * k;
+    }
+    l = l * (1 - a) + lo * a;
+  }
+  return l;
+}
 const pct = (v: string) => (v.endsWith("%") ? Math.min(1, Math.max(0, parseFloat(v) / 100)) : 0.5);
 /** Brightness of what is under the bar, or null when no readable picture is there. A page can
  *  decide for itself with data-nav-ink="dark" or "light" on an element behind the bar. */
@@ -86,6 +148,12 @@ async function brightnessUnder(root: HTMLElement | null, barH: number, dir: numb
     if (!(el instanceof HTMLImageElement) || !el.currentSrc || !el.naturalWidth) continue;
     const sm = await getSample(el.currentSrc);
     if (!sm) return null;
+    // Everything stacked above the picture at this spot, nearest the picture first.
+    const overlays: Overlay[] = [];
+    for (const up of els.slice(0, els.indexOf(el)).reverse()) {
+      if (root && root.contains(up)) continue;
+      const o = overlayOf(up); if (o) overlays.push(o);
+    }
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     const nw = el.naturalWidth, nh = el.naturalHeight;
     const cover = cs.objectFit === "cover";
@@ -103,7 +171,7 @@ async function brightnessUnder(root: HTMLElement | null, barH: number, dir: numb
       const u = Math.floor(((sx - r.left - ox) / kx) / nw * sm.w), v = Math.floor(((sy - r.top - oy) / ky) / nh * sm.h);
       if (u < 0 || v < 0 || u >= sm.w || v >= sm.h) continue;
       const i = (v * sm.w + u) * 4;
-      sum += (0.2126 * sm.d[i] + 0.7152 * sm.d[i + 1] + 0.0722 * sm.d[i + 2]) / 255; n++;
+      sum += seen(lumOf(sm.d[i], sm.d[i + 1], sm.d[i + 2]), overlays, sy); n++;
     }
     return n ? sum / n : null;
   }
