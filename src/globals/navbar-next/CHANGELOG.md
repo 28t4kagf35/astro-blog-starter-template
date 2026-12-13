@@ -1,6 +1,6 @@
 # navbar-next: changelog
 
-## 2.0.6 (draft: Navbar v2.5; builds on canon Navbar v2.4; tag follows the owner's check on his phone)
+## 2.0.6 (canon: Navbar v2.5, approved 2026-12-13; builds on canon Navbar v2.4)
 
 - Dark ink gets a little more body, because dark on a light picture looks thinner than light ink on glass.
   While the ink is dark the wordmark and the labels get a 0.35 px outline in their own colour (no change in

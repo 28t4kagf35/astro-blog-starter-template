@@ -13,6 +13,7 @@ version goes through the same gate again.
 | Navbar | v2.2 (mobile menu closes after the toggles) | `canon/navbar-v2.2` | 2026-10-09 20:42 (+02:00) |
 | Navbar | v2.3 (ink adapts to light pictures) | `canon/navbar-v2.3` | 2026-12-12 12:14 (+01:00) |
 | Navbar | v2.4 (steadier ink on load, no frosted flash) | `canon/navbar-v2.4` | 2026-12-13 18:07 (+01:00) |
+| Navbar | v2.5 (dark ink gets a little more body) | `canon/navbar-v2.5` | 2026-12-13 18:17 (+01:00) |
 | Footer | v1 | `canon/footer-v1` | 2026-10-09 20:44 (+02:00) |
 | Footer | v1.1 (vignette, tablet margins) | `canon/footer-v1.1` | 2026-10-10 11:04 (+02:00) |
 | Footer | v1.2 (dark map a little more visible) | `canon/footer-v1.2` | 2026-10-28 13:20 (+01:00) |
@@ -116,6 +117,19 @@ refines how the ink is decided. Locked as navbar-next 2.0.5.
   viewport changes, a later change of ink needs two agreeing readings about 250 ms apart.
 - Related, outside the global: the frame hides the page until the shell has measured the screen, so the
   server's wide first paint never shows on a phone (`SiteLayout.astro`, `site.css`, `SiteShell.tsx`).
+
+**Where it applies:** every page, mounted only by the shell.
+
+## Navbar v2.5 (addition to v2.4)
+
+**Approved:** 2026-12-13, by the owner, after trying it on his phone ("the difference is subtle but real").
+Navbar v2, v2.3 and v2.4 stay canon; this refines the dark ink. Locked as navbar-next 2.0.6.
+
+**What is canon (in addition to v2.4)**
+- While the ink is dark (dark ink on a light picture), the wordmark and the labels get a 0.35 px outline in
+  their own colour (no change in width), and the icons are drawn 0.3 px heavier (menu lines 1.8 px, sound
+  icon 1.4 px, theme icon 1.5 px). Both ease in and out with the 0.22 s ink fade.
+- The light ink is unchanged. The close icon (menu open) is unchanged.
 
 **Where it applies:** every page, mounted only by the shell.
 

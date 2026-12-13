@@ -10,10 +10,11 @@
     },
     "navbar-next": {
       "version": "2.0.6",
-      "status": "draft",
-      "source": "this repo; draft Navbar v2.5 (dark ink gets a little more body: 0.35 px text outline, icons 0.3 px heavier), builds on canon Navbar v2.4 (canon/navbar-v2.4); to be tagged canon after the owner's check",
-      "fingerprint": "26c6abfe767dcf981a059ccf8fe821db22e73256fdf5bce60ec56bc01acf6ff2",
-      "basedOn": "navbar-next 2.0.5 (canon/navbar-v2.4)"
+      "status": "canon",
+      "source": "this repo; canon Navbar v2.5 (dark ink gets a little more body: 0.35 px text outline, icons 0.3 px heavier), approved 2026-12-13; builds on canon Navbar v2.4 (canon/navbar-v2.4)",
+      "fingerprint": "af8f07eb9c0e5b024dcdacea2e7c1180d4a4bff1204b9b5924844c436caf8f29",
+      "basedOn": "navbar-next 2.0.5 (canon/navbar-v2.4)",
+      "canonTag": "canon/navbar-v2.5"
     },
     "footer-next": {
       "version": "1.2.0",
