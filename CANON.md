@@ -19,7 +19,7 @@ version goes through the same gate again.
 | Footer | v1.2 (dark map a little more visible) | `canon/footer-v1.2` | 2026-10-28 13:20 (+01:00) |
 | Observe (page type) | v3 | no tag (page type); file `src/page-types/observe-feed-v3/ObserveFeedV3.tsx`, blob `3de3eddebfd3`, last changed in `d786a99` | 2026-12-07 11:23 (+01:00) |
 | Culture & History (page type) | v5 | no tag (page type); file `src/page-types/culture-feed-v5/CultureFeedV5.tsx`, blob `f7ae94abcb2a`, last changed in `90ab6ec` | 2026-12-12 12:17 (+01:00) |
-| Experience (page type) | v3 | no tag (page type); file `src/page-types/experience-article-v3/ExperienceV3.tsx`, blob `a8431503f787`, last changed in `9074fb2` | 2026-12-13 13:24 (+01:00) |
+| Experience (page type) | v3 | no tag (page type); file `src/page-types/experience-article-v3/ExperienceV3.tsx`, blob `d1c0b7c715db`, last changed in `0dcc96e` | 2026-12-13 13:24 (+01:00); refreshed 2026-12-13 19:58 (+01:00) |
 
 ## Navbar v1
 
@@ -225,7 +225,8 @@ earlier page), and the indexing question (one page or 15 addresses), which is pa
 ## Experience v3 (page type)
 
 **Approved:** 2026-12-13, by the owner, after trying it on the preview (dark and light). Registered as canon by the
-owner on 2026-12-13. Page types carry no tag and no lock: the reference is the file's git blob (above). A later change
+owner on 2026-12-13; locked again as it now stands (blob `d1c0b7c715db`, last changed in `0dcc96e`) on 2026-12-13
+19:58, after the chapter and lede refinements below. Page types carry no tag and no lock: the reference is the file's git blob (above). A later change
 to this file is visible against it and goes through the same gate.
 
 **What is settled**
@@ -235,6 +236,11 @@ to this file is visible against it and goes through the same gate.
   chapters: an italic title (no counter), each chapter on its own band, alternating between the page surface and
   the page background, in dark and in light.
 - Closing: the two "Continue" cards.
+- The first chapter sits on the page background, so the hero fade runs on into it; the surface bands start at
+  chapter 2 and alternate from there.
+- The opening line of an article that starts with one is the first ordinary paragraph under the first chapter title
+  (same body text, no italic, no divider). Colour details (for example a red hairline) are deferred until all pages
+  are done and can be tried across the whole site.
 - Chapter titles are copy: they live in Sanity as heading blocks. Provisional titles were added on 2026-12-13 to
   three articles (Cold Water, Warm Birch; Late April Under a Full Moon; The Feel of Folgefonna); the other three
   stay continuous.
