@@ -13,7 +13,10 @@
   arriving from below (as when scrolling down). Before, it read only the strip directly under the bar until
   the first scroll, so a sky that reads just under the switching point started with light ink and turned dark
   only after the first scroll.
-- The switching points stay as in Navbar v2.3: dark ink above 0.62, back to light ink below 0.52.
+- The switching points are lower: dark ink above 0.50, back to light ink below 0.40 (were 0.62 / 0.52). A sky that
+  reads between the old two points (about 0.55) used to start with light ink and the frosted pane, turn dark
+  after the first scroll, and then stay dark; now it starts dark. On a bare bar dark ink is also the better
+  contrast from about 0.5 upward.
 - Nothing else changes (look-ahead, 0.22 s fade, bare bar while the ink is dark, `data-nav-ink`).
 
 ## 2.0.4 (canon: Navbar v2.3, approved 2026-12-12; builds on canon Navbar v2.2)

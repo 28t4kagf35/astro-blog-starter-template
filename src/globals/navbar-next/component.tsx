@@ -43,8 +43,8 @@ const EXPLORE: Cluster[] = [
 const INK = { head: "#1A1714", lit: "#1A1714", rest: "#4A443D" } as const;
 // Brightness (0 to 1) of the picture behind the bar: above ON the labels ease to dark ink,
 // below OFF they ease back (the gap stops flicker while scrolling).
-const LIGHT_ON = 0.62;
-const LIGHT_OFF = 0.52;
+const LIGHT_ON = 0.50;
+const LIGHT_OFF = 0.40;
 // While a page is settling (the first 3.5 s, and 1.2 s after the viewport changes, e.g. the phone's browser
 // bar folding away) a change of ink needs two agreeing readings ~250 ms apart; afterwards it is immediate.
 const SETTLE_MS = 3500, SETTLE_AFTER_RESIZE_MS = 1200, CONFIRM_MS = 250;
