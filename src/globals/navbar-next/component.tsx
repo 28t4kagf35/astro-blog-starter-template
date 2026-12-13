@@ -48,6 +48,8 @@ const LIGHT_OFF = 0.40;
 // While a page is settling (the first 3.5 s, and 1.2 s after the viewport changes, e.g. the phone's browser
 // bar folding away) a change of ink needs two agreeing readings ~250 ms apart; afterwards it is immediate.
 const SETTLE_MS = 3500, SETTLE_AFTER_RESIZE_MS = 1200, CONFIRM_MS = 250;
+// Until the first reading the bar is bare (no frosted pane); a picture that is still loading is waited for at most this long.
+const PENDING_MS = 1400;
 type Sample = { w: number; h: number; d: Uint8ClampedArray };
 const samples = new Map<string, Promise<Sample | null>>();
 /** A small copy of a picture's pixels; null if the picture cannot be read (then the ink stays light). */
@@ -140,12 +142,13 @@ function seen(l0: number, overlays: Overlay[], sx: number, sy: number): number {
 const pct = (v: string) => (v.endsWith("%") ? Math.min(1, Math.max(0, parseFloat(v) / 100)) : 0.5);
 /** Brightness of what is under the bar, or null when no readable picture is there. A page can
  *  decide for itself with data-nav-ink="dark" or "light" on an element behind the bar. */
-async function brightnessUnder(root: HTMLElement | null, barH: number, dir: number): Promise<number | null> {
+async function brightnessUnder(root: HTMLElement | null, barH: number, dir: number): Promise<number | null> {  // -1: a picture is still loading
   const els = document.elementsFromPoint(window.innerWidth / 2, barH / 2);
   for (const el of els) {
     if (root && root.contains(el)) continue;
     const decl = el.closest("[data-nav-ink]");
     if (decl) return decl.getAttribute("data-nav-ink") === "dark" ? 0.95 : 0.05;
+    if (el instanceof HTMLImageElement && !el.complete) return -1; // a picture is still loading under the bar
     if (!(el instanceof HTMLImageElement) || !el.currentSrc || !el.naturalWidth) continue;
     const sm = await getSample(el.currentSrc);
     if (!sm) return null;
@@ -154,7 +157,7 @@ async function brightnessUnder(root: HTMLElement | null, barH: number, dir: numb
     const overlays: Overlay[] = [];
     for (let sib = el.nextElementSibling; sib; sib = sib.nextElementSibling) {
       if (root && root.contains(sib)) continue;
-      const o = overlayOf(sib); if (o) overlays.push(o);
+      const o = overlayOf(sib); if (o && o.flat === null) overlays.push(o); // plain tints (an intro veil) are not counted: they fade away
     }
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     const nw = el.naturalWidth, nh = el.naturalHeight;
@@ -259,7 +262,7 @@ export function SiteNavNext({
   const [hoverKey, setHoverKey] = useState<string | null>(null);
   const [exploreLeft, setExploreLeft] = useState<number | null>(null);
 
-  const [tone, setTone] = useState<"light" | "dark">("light");
+  const [tone, setTone] = useState<"light" | "dark" | "pending">("pending");
   const rootRef = useRef<HTMLDivElement>(null);
   const exploreRef = useRef<HTMLAnchorElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -293,13 +296,21 @@ export function SiteNavNext({
   useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
   // Tone of the ink: read the picture behind the bar now and while scrolling.
   useEffect(() => {
-    let raf = 0, alive = true, cur: "light" | "dark" = "light", lastY = window.scrollY, dir = 1;
+    let raf = 0, alive = true, cur: "light" | "dark" = "light", lastY = window.scrollY, dir = 1, decided = false;
+    const pendingUntil = performance.now() + PENDING_MS;
     let settleUntil = performance.now() + SETTLE_MS, cand: "light" | "dark" | null = null, candAt = 0;
     const extra: ReturnType<typeof setTimeout>[] = [];
     const run = async () => {
       // At rest, and at the very top, the content arrives from below: read it as when scrolling down.
       const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H, window.scrollY <= 2 ? 1 : dir);
       if (!alive) return;
+      if (!decided) {
+        // First reading: wait for a picture that is still loading (at most PENDING_MS), then decide at once.
+        if (b === -1 && performance.now() < pendingUntil) return;
+        decided = true; cur = b != null && b !== -1 && b > LIGHT_ON ? "dark" : "light"; setTone(cur);
+        return;
+      }
+      if (b === -1) return;
       let next = cur;
       if (b == null) next = "light";
       else if (cur === "light" && b > LIGHT_ON) next = "dark";
@@ -318,7 +329,7 @@ export function SiteNavNext({
     const onResize = () => { settleUntil = Math.max(settleUntil, performance.now() + SETTLE_AFTER_RESIZE_MS); queue(); };
     window.addEventListener("resize", onResize);
     document.addEventListener("load", queue, true);
-    const timers = [150, 600, 1500, 3500].map((ms) => setTimeout(queue, ms));
+    const timers = [150, 600, 1500, 1700, 3500].map((ms) => setTimeout(queue, ms));
     queue();
     return () => {
       alive = false; if (raf) cancelAnimationFrame(raf);
@@ -360,7 +371,9 @@ export function SiteNavNext({
   // Dark ink on a light picture: only while the bar is not on its dark glass state, the open drawer or
   // the open menu; the bar then has no tint at all (bare, so no colour can clash with the picture); the dark glass returns with the light ink.
   const onLight = tone === "dark" && scrollState !== "glass" && !overlayOpen && !menuOpen && !drawerOpen;
-  const look = overlayOpen || onLight ? BAR_LOOK.ghost : BAR_LOOK[scrollState];
+  // Before the first reading the bar is bare, so no frosted pane flashes up and then goes.
+  const pendingBare = tone === "pending" && !menuOpen && !drawerOpen;
+  const look = overlayOpen || onLight || pendingBare ? BAR_LOOK.ghost : BAR_LOOK[scrollState];
   const cHead = onLight ? INK.head : DARK.head;
   const cLit = onLight ? INK.lit : LIT;
   const cRest = onLight ? INK.rest : REST;

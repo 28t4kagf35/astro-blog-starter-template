@@ -9,6 +9,12 @@
 - The bar now reads what is SEEN behind it, not the raw photo: it takes into account the dark fade a page
   paints over its picture (linear gradients and plain tints, with their opacity). Before, the bar over the
   dark foot of a hero still read the bright snow underneath and kept its dark ink, which then vanished.
+- No frosted flash on load: until the first reading (a few tenths of a second; a picture still loading is
+  waited for at most 1.4 s) the bar is bare, then it takes its look: frosted with light ink, or bare with dark
+  ink. The first reading applies at once; the two-reading rule only guards later changes. A page with no
+  picture under the bar gets its frosted pane fading in (0.26 s) after the load instead of from the first paint.
+  Plain tints over a picture (an intro veil that fades away) are not counted in the reading, so the first
+  reading does not change when the veil clears.
 - The same answer at rest as in motion: at rest and at the very top of a page the bar now also reads the strip
   arriving from below (as when scrolling down). Before, it read only the strip directly under the bar until
   the first scroll, so a sky that reads just under the switching point started with light ink and turned dark
