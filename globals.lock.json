@@ -11,8 +11,8 @@
     "navbar-next": {
       "version": "2.0.5",
       "status": "draft",
-      "source": "this repo; draft Navbar v2.4 (steadier ink on load: two agreeing readings while a page settles, wider switching points, reads the dark fade over a picture), builds on canon Navbar v2.3 (canon/navbar-v2.3); to be tagged canon after the owner's check",
-      "fingerprint": "165ed1d90e56a204ee64ee8f08517f19af087c78e3b6bbb322226dfc6f3443f0",
+      "source": "this repo; draft Navbar v2.4 (steadier ink on load: two agreeing readings while a page settles, reads the dark fade over a picture), builds on canon Navbar v2.3 (canon/navbar-v2.3); to be tagged canon after the owner's check",
+      "fingerprint": "b53b6f83a3cac06ee7799af9da3c0ff0a75974ad87d86c40b98cc7b449e0f257",
       "basedOn": "navbar-next 2.0.4 (canon/navbar-v2.3)"
     },
     "footer-next": {

@@ -9,7 +9,7 @@
 - The bar now reads what is SEEN behind it, not the raw photo: it takes into account the dark fade a page
   paints over its picture (linear gradients and plain tints, with their opacity). Before, the bar over the
   dark foot of a hero still read the bright snow underneath and kept its dark ink, which then vanished.
-- The switching points are wider apart: dark ink above 0.66, back to light ink below 0.46 (were 0.62 / 0.52).
+- The switching points stay as in Navbar v2.3: dark ink above 0.62, back to light ink below 0.52.
 - Nothing else changes (look-ahead, 0.22 s fade, bare bar while the ink is dark, `data-nav-ink`).
 
 ## 2.0.4 (canon: Navbar v2.3, approved 2026-12-12; builds on canon Navbar v2.2)
