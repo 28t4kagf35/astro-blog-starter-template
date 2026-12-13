@@ -243,7 +243,6 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
         )}
         {isTitled ? (
           <div>
-            <p style={{ margin: "0 0 1rem", ...T_MONO_CAPTION, color: tk.muted }}>{String(n + 1).padStart(2, "0")}<span style={{ opacity: 0.6 }}> / {String(total).padStart(2, "0")}</span></p>
             <h2 style={{ margin: "0 0 2rem", maxWidth: "none", fontFamily: FONT_SS4, fontVariationSettings: '"opsz" 36, "wght" 300', fontStyle: "italic", fontWeight: 300, fontSize: titleSz, lineHeight: 1.15, letterSpacing: "-0.005em", color: tk.head }}>{ch.title}</h2>
             <div style={{ maxWidth: bodyMax }}>{renderBlocks(ch.blocks, `c${ci}`)}</div>
           </div>
