@@ -9,6 +9,10 @@
 - The bar now reads what is SEEN behind it, not the raw photo: it takes into account the dark fade a page
   paints over its picture (linear gradients and plain tints, with their opacity). Before, the bar over the
   dark foot of a hero still read the bright snow underneath and kept its dark ink, which then vanished.
+- The same answer at rest as in motion: at rest and at the very top of a page the bar now also reads the strip
+  arriving from below (as when scrolling down). Before, it read only the strip directly under the bar until
+  the first scroll, so a sky that reads just under the switching point started with light ink and turned dark
+  only after the first scroll.
 - The switching points stay as in Navbar v2.3: dark ink above 0.62, back to light ink below 0.52.
 - Nothing else changes (look-ahead, 0.22 s fade, bare bar while the ink is dark, `data-nav-ink`).
 

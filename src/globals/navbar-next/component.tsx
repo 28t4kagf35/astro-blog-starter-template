@@ -293,11 +293,12 @@ export function SiteNavNext({
   useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
   // Tone of the ink: read the picture behind the bar now and while scrolling.
   useEffect(() => {
-    let raf = 0, alive = true, cur: "light" | "dark" = "light", lastY = window.scrollY, dir = 0;
+    let raf = 0, alive = true, cur: "light" | "dark" = "light", lastY = window.scrollY, dir = 1;
     let settleUntil = performance.now() + SETTLE_MS, cand: "light" | "dark" | null = null, candAt = 0;
     const extra: ReturnType<typeof setTimeout>[] = [];
     const run = async () => {
-      const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H, dir);
+      // At rest, and at the very top, the content arrives from below: read it as when scrolling down.
+      const b = await brightnessUnder(rootRef.current, isMobile ? MOBILE_BAR_H : BAR_H, window.scrollY <= 2 ? 1 : dir);
       if (!alive) return;
       let next = cur;
       if (b == null) next = "light";
