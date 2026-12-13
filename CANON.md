@@ -12,6 +12,7 @@ version goes through the same gate again.
 | Navbar | v2.1 (fix to v2) | `canon/navbar-v2.1` | 2026-10-08 15:56 (+02:00) |
 | Navbar | v2.2 (mobile menu closes after the toggles) | `canon/navbar-v2.2` | 2026-10-09 20:42 (+02:00) |
 | Navbar | v2.3 (ink adapts to light pictures) | `canon/navbar-v2.3` | 2026-12-12 12:14 (+01:00) |
+| Navbar | v2.4 (steadier ink on load, no frosted flash) | `canon/navbar-v2.4` | 2026-12-13 18:07 (+01:00) |
 | Footer | v1 | `canon/footer-v1` | 2026-10-09 20:44 (+02:00) |
 | Footer | v1.1 (vignette, tablet margins) | `canon/footer-v1.1` | 2026-10-10 11:04 (+02:00) |
 | Footer | v1.2 (dark map a little more visible) | `canon/footer-v1.2` | 2026-10-28 13:20 (+01:00) |
@@ -97,6 +98,24 @@ canon; this is an addition. Locked as navbar-next 2.0.4 (2.0.3 was a draft step 
 - Never applies on the dark glass state, the open drawer or the open mobile menu. If a picture cannot be
   read, the ink stays light. A page can decide with `data-nav-ink="dark"` or `"light"`.
 - The menu marks Culture v4 and v5 as current (Explore and Culture & History).
+
+**Where it applies:** every page, mounted only by the shell.
+
+## Navbar v2.4 (addition to v2.3)
+
+**Approved:** 2026-12-13, by the owner, after trying it on his phone. Navbar v2 and v2.3 stay canon; this
+refines how the ink is decided. Locked as navbar-next 2.0.5.
+
+**What is canon (in addition to v2.3)**
+- The bar reads what is SEEN behind it: the dark fade a page paints over its picture (linear gradients, with
+  their opacity) counts; plain tints such as an intro veil that fades away do not.
+- Switching points: dark ink above 0.50, back to light ink below 0.40 (were 0.62 / 0.52).
+- The same reading at rest and at the very top as when scrolling down (the strip arriving from below is read too).
+- No frosted flash on load: the bar is bare until its first reading (a picture still loading is waited for at
+  most 1.4 s); the first reading applies at once. During the first 3.5 s of a page, and for 1.2 s after the
+  viewport changes, a later change of ink needs two agreeing readings about 250 ms apart.
+- Related, outside the global: the frame hides the page until the shell has measured the screen, so the
+  server's wide first paint never shows on a phone (`SiteLayout.astro`, `site.css`, `SiteShell.tsx`).
 
 **Where it applies:** every page, mounted only by the shell.
 
