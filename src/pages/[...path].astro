@@ -27,6 +27,8 @@ import ActivityV2Page from "../page-types/activity-v2/index.tsx";
 import WaterfallV2Page from "../page-types/waterfall-v2/index.tsx";
 import LearnV2Page from "../page-types/learn-article-v2/index.tsx";
 import ExperienceV2Page from "../page-types/experience-article-v2/index.tsx";
+import LearnV3Page from "../page-types/learn-article-v3/index.tsx";
+import ExperienceV3Page from "../page-types/experience-article-v3/index.tsx";
 import ExploreHomePage from "../page-types/explore-home/index.tsx";
 import ActivitiesHomePage from "../page-types/activities-home/index.tsx";
 import PreviewIndex from "../page-types/preview-index/PreviewIndex.astro";
@@ -70,6 +72,8 @@ if (!(PAGE_TYPES as readonly string[]).includes(page.type)) {
 	{page.type === "waterfallV2" && <WaterfallV2Page client:load content={page.content} />}
 	{page.type === "learnV2" && <LearnV2Page client:load content={page.content} />}
 	{page.type === "experienceV2" && <ExperienceV2Page client:load content={page.content} />}
+	{page.type === "learnV3" && <LearnV3Page client:load content={page.content} />}
+	{page.type === "experienceV3" && <ExperienceV3Page client:load content={page.content} />}
 	{page.type === "exploreHome" && <ExploreHomePage client:load content={page.content} />}
 	{page.type === "activitiesHome" && <ActivitiesHomePage client:load content={page.content} />}
 	{page.type === "previewIndex" && <PreviewIndex links={page.content.links} />}

@@ -26,6 +26,8 @@ import type { ActivityV2Content } from "../page-types/activity-v2";
 import type { WaterfallV2Content } from "../page-types/waterfall-v2";
 import type { LearnV2Content } from "../page-types/learn-article-v2";
 import type { ExperienceV2Content } from "../page-types/experience-article-v2";
+import type { LearnV3Content } from "../page-types/learn-article-v3";
+import type { ExperienceV3Content } from "../page-types/experience-article-v3";
 import type { CabinV2Content } from "../page-types/cabin-v2";
 import { cabinPages } from "../clusters/cabin";
 import type { ExploreHomeContent } from "../page-types/explore-home";
@@ -47,6 +49,7 @@ export type SitePage =
   | (Base & { type: "cabin"; content: CabinContent })
   | (Base & { type: "homeV2"; content: HomeV2Content })
   | (Base & { type: "learnV2"; content: LearnV2Content })
+  | (Base & { type: "learnV3"; content: LearnV3Content })
   | (Base & { type: "waterfallV2"; content: WaterfallV2Content })
   | (Base & { type: "cultureV2"; content: CultureFeedV2Content })
   | (Base & { type: "cultureV3"; content: CultureFeedV3Content })
@@ -56,12 +59,13 @@ export type SitePage =
   | (Base & { type: "observeV2"; content: ObserveFeedV2Content })
   | (Base & { type: "activityV2"; content: ActivityV2Content })
   | (Base & { type: "experienceV2"; content: ExperienceV2Content })
+  | (Base & { type: "experienceV3"; content: ExperienceV3Content })
   | (Base & { type: "cabinV2"; content: CabinV2Content })
   | (Base & { type: "exploreHome"; content: ExploreHomeContent })
   | (Base & { type: "activitiesHome"; content: ActivitiesHomeContent })
   | (Base & { type: "previewIndex"; content: { links: Array<{ href: string; label: string }> } });
 
-export const PAGE_TYPES = ["waterfall", "masterGuide", "learnArticle", "experienceArticle", "cultureFeed", "observeFeed", "activity", "home", "cabin", "homeV2", "cabinV2", "learnV2", "waterfallV2", "experienceV2", "cultureV2", "cultureV3", "cultureV4", "cultureV5", "observeV2", "observeV3", "activityV2", "exploreHome", "activitiesHome", "previewIndex"] as const;
+export const PAGE_TYPES = ["waterfall", "masterGuide", "learnArticle", "experienceArticle", "cultureFeed", "observeFeed", "activity", "home", "cabin", "homeV2", "cabinV2", "learnV2", "learnV3", "waterfallV2", "experienceV2", "experienceV3", "cultureV2", "cultureV3", "cultureV4", "cultureV5", "observeV2", "observeV3", "activityV2", "exploreHome", "activitiesHome", "previewIndex"] as const;
 
 export async function buildSitePages(): Promise<SitePage[]> {
   const pages: SitePage[] = [
@@ -83,6 +87,8 @@ export async function buildSitePages(): Promise<SitePage[]> {
   for (const p of [...pages]) {
     if (p.type === "home") pages.push({ ...p, path: "home-v2", type: "homeV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as HomeV2Content });
     if (p.type === "learnArticle" && !pages.some((x) => x.type === "learnV2")) pages.push({ ...p, path: "learn-v2", type: "learnV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as unknown as LearnV2Content });
+    if (p.type === "learnArticle" && !pages.some((x) => x.type === "learnV3")) pages.push({ ...p, path: "learn-v3", type: "learnV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: p.content as unknown as LearnV3Content });
+    if (p.type === "experienceArticle" && !pages.some((x) => x.type === "experienceV3")) pages.push({ ...p, path: "experience-v3", type: "experienceV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: p.content as unknown as ExperienceV3Content });
     if (p.type === "experienceArticle" && !pages.some((x) => x.type === "experienceV2")) pages.push({ ...p, path: "experience-v2", type: "experienceV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as unknown as ExperienceV2Content });
     if (p.type === "cultureFeed" && !pages.some((x) => x.type === "cultureV2")) pages.push({ ...p, path: "culture-v2", type: "cultureV2", title: `${p.title} (v2)`, listLabel: `${p.listLabel} (v2)`, content: p.content as unknown as CultureFeedV2Content });
     if (p.type === "cultureFeed" && !pages.some((x) => x.type === "cultureV3")) pages.push({ ...p, path: "culture-v3", type: "cultureV3", title: `${p.title} (v3)`, listLabel: `${p.listLabel} (v3)`, content: p.content as unknown as CultureFeedV3Content });
