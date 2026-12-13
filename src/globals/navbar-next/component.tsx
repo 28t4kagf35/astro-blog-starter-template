@@ -74,7 +74,7 @@ function getSample(src: string): Promise<Sample | null> {
   }
   return p;
 }
-/** What lies on top of the picture (the hero's dark fade, an intro veil): the bar must read what is SEEN,
+/** What lies on top of the picture (the hero's dark fade, an intro veil; found among the picture's later siblings): the bar must read what is SEEN,
  *  not the raw photo. Only linear gradients and plain tints are understood; anything else is ignored. */
 type Overlay = { rect: DOMRect; flat: number | null; flatLum: number; dir: "up" | "down"; stops: { p: number; a: number; l: number }[] };
 const lumOf = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
@@ -118,10 +118,11 @@ function overlayOf(el: Element): Overlay | null {
   if (bc && bc.a > 0 && (bi === "none" || bi === "")) return { rect, flat: bc.a * op, flatLum: bc.l, dir: "down", stops: [] };
   return null;
 }
-/** Brightness of one picture pixel after the overlays on top of it, at screen height sy. */
-function seen(l0: number, overlays: Overlay[], sy: number): number {
+/** Brightness of one picture pixel after the overlays on top of it, at screen point (sx, sy). */
+function seen(l0: number, overlays: Overlay[], sx: number, sy: number): number {
   let l = l0;
   for (const o of overlays) {
+    if (sy < o.rect.top || sy > o.rect.bottom || sx < o.rect.left || sx > o.rect.right) continue;
     let a: number, lo: number;
     if (o.flat !== null) { a = o.flat; lo = o.flatLum; }
     else {
@@ -148,11 +149,12 @@ async function brightnessUnder(root: HTMLElement | null, barH: number, dir: numb
     if (!(el instanceof HTMLImageElement) || !el.currentSrc || !el.naturalWidth) continue;
     const sm = await getSample(el.currentSrc);
     if (!sm) return null;
-    // Everything stacked above the picture at this spot, nearest the picture first.
+    // The layers painted over the picture: the siblings that follow it (a hero's fade and veil ignore the
+    // pointer, so elementsFromPoint cannot list them), in paint order.
     const overlays: Overlay[] = [];
-    for (const up of els.slice(0, els.indexOf(el)).reverse()) {
-      if (root && root.contains(up)) continue;
-      const o = overlayOf(up); if (o) overlays.push(o);
+    for (let sib = el.nextElementSibling; sib; sib = sib.nextElementSibling) {
+      if (root && root.contains(sib)) continue;
+      const o = overlayOf(sib); if (o) overlays.push(o);
     }
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     const nw = el.naturalWidth, nh = el.naturalHeight;
@@ -171,7 +173,7 @@ async function brightnessUnder(root: HTMLElement | null, barH: number, dir: numb
       const u = Math.floor(((sx - r.left - ox) / kx) / nw * sm.w), v = Math.floor(((sy - r.top - oy) / ky) / nh * sm.h);
       if (u < 0 || v < 0 || u >= sm.w || v >= sm.h) continue;
       const i = (v * sm.w + u) * 4;
-      sum += seen(lumOf(sm.d[i], sm.d[i + 1], sm.d[i + 2]), overlays, sy); n++;
+      sum += seen(lumOf(sm.d[i], sm.d[i + 1], sm.d[i + 2]), overlays, sx, sy); n++;
     }
     return n ? sum / n : null;
   }
