@@ -219,8 +219,8 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
 
   // A section is full-bleed (its own background); everything inside shares ONE left edge,
   // the hero text's (the 860 column plus the canon gutter).
-  const Section = ({ bg, children, first }: { bg: string; children: ReactNode; first?: boolean }) => (
-    <div style={{ background: bg, padding: `${first ? (isMobile ? "2.2rem" : isTablet ? "2.6rem" : "2.8rem") : SEC} 0 ${SEC}`, transition: "background 0.35s ease" }}>
+  const Section = ({ bg, children, first, joined }: { bg: string; children: ReactNode; first?: boolean; joined?: boolean }) => (
+    <div style={{ background: bg, padding: `${joined ? "0" : first ? (isMobile ? "2.2rem" : isTablet ? "2.6rem" : "2.8rem") : SEC} 0 ${SEC}`, transition: "background 0.35s ease" }}>
       <div style={{ maxWidth: isDesktop ? "calc(600px + 2rem)" : isTablet ? "calc(600px + 2.8rem)" : "none", margin: "0 auto", padding: `0 ${PAD_H}`, boxSizing: "border-box" }}>{children}</div>
     </div>
   );
@@ -230,11 +230,12 @@ export function ExperienceV3({ content, isDark = true }: { content: ExperienceV3
   const sections = chapters.map((ch, ci) => {
     const isTitled = ch.title !== undefined;
     const n = isTitled ? titled++ : -1;
-    const bg = isTitled ? (n % 2 === 0 ? tk.surface : tk.bg) : tk.bg;
+    const bg = isTitled ? (n % 2 === 0 ? tk.bg : tk.surface) : tk.bg;
+    const joined = ci > 0 && bg === lastBg;
     lastBg = bg;
     const intro = ci === 0 && !isTitled;
     return (
-      <Section key={ci} bg={bg} first={ci === 0}>
+      <Section key={ci} bg={bg} first={ci === 0} joined={joined}>
         {intro && content.subtitle && (
           <div style={{ marginBottom: ch.blocks.length ? (isMobile ? "2.4rem" : "3.2rem") : 0 }}>
             <div style={{ width: 28, height: 2, background: tk.accent, marginBottom: "1.4rem" }} />
