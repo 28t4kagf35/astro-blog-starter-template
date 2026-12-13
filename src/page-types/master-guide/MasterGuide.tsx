@@ -279,10 +279,6 @@ export function WaterfallsMasterGuideAligned({
     link.setAttribute("data-brand-fonts", "1");
     document.head.appendChild(link);
   }, []);
-  useEffect(() => {
-    document.documentElement.style.overflow = "auto";
-    document.body.style.overflow = "auto";
-  }, []);
 
   // Tvindefossen audio is not approved as collection-level Guide audio.
   useEffect(() => { onAudioStateChange?.(false); }, [onAudioStateChange]);
